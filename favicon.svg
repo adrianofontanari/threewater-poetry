@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <rect width="32" height="32" rx="7" fill="#05070d"/>
+  <!-- tre acque, dall'aria al profondo -->
+  <path d="M6 11 Q11 9, 16 11 T26 11"
+        stroke="#c9a583" stroke-width="1.4" fill="none"
+        stroke-linecap="round" opacity=".65"/>
+  <path d="M6 16 Q11 13.5, 16 16 T26 16"
+        stroke="#c9a583" stroke-width="2" fill="none"
+        stroke-linecap="round" opacity=".85"/>
+  <path d="M6 21.5 Q11 19, 16 21.5 T26 21.5"
+        stroke="#c9a583" stroke-width="2.6" fill="none"
+        stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pebble · tr#acque</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&family=Kode+Mono:wght@400..700&display=swap" rel="stylesheet">
+
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('consent', 'default', {
+    'ad_storage':'denied','ad_user_data':'denied','ad_personalization':'denied',
+    'analytics_storage':'denied','functionality_storage':'granted',
+    'personalization_storage':'denied','security_storage':'granted','wait_for_update':500
+  });
+</script>
+<!-- Google Analytics 4 — caricato SOLO dopo il consenso "analytics" (gestito da CookieConsent) -->
+<script type="text/plain" data-category="analytics" src="https://www.googletagmanager.com/gtag/js?id=G-WERJ21EM29"></script>
+<script type="text/plain" data-category="analytics">
+  gtag('js', new Date());
+  gtag('config', 'G-WERJ21EM29');
+</script>
+
+<!-- Cookie consent: vanilla-cookieconsent (open source, MIT — gratis, nessun account) -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/vanilla-cookieconsent@3.1.0/dist/cookieconsent.css">
+<link rel="stylesheet" href="cookie-consent.css">
+<script defer src="https://cdn.jsdelivr.net/npm/vanilla-cookieconsent@3.1.0/dist/cookieconsent.umd.js"></script>
+<script defer src="cookie-consent.js"></script>
+
+<style>
+  :root {
+    --bg: #0a0805;
+    --ink: #f3ece0;
+    --dim: #8a7f6e;
+    --dim2: #c4b69e;
+    --accent: #d4a574;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { min-height: 100%; }
+
+  html {
+    background-color: #1a140d;
+    background-image:
+      linear-gradient(180deg,
+        rgba(10,8,5,.55) 0%,
+        rgba(10,8,5,.25) 20%,
+        rgba(10,8,5,.15) 45%,
+        rgba(10,8,5,.35) 70%,
+        rgba(10,8,5,.7) 92%,
+        rgba(10,8,5,.92) 100%),
+      url("sanpietrini_poesia_1536.png");
+    background-size: cover, cover;
+    background-position: center, center;
+    background-repeat: no-repeat, no-repeat;
+    background-attachment: fixed, fixed;
+  }
+
+  body {
+    color: var(--ink);
+    font-family: -apple-system, system-ui, sans-serif;
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    opacity: 0;
+    transition: opacity .9s cubic-bezier(.4,0,.2,1);
+  }
+  body.pronto { opacity: 1; }
+  body.uscita { opacity: 0; transition: opacity 1.8s cubic-bezier(.4,0,.2,1); }
+
+  /* "scegli un'acqua" — in alto a sinistra, riporta alla home */
+  #ritorna {
+    position: fixed; top: 2.6vh; left: 3vw; z-index: 60;
+    font-family: -apple-system, system-ui, sans-serif;
+    font-size: 11px; letter-spacing: .18em; text-transform: uppercase;
+    color: rgba(243,236,224,.7); text-decoration: none;
+    padding: .6em .9em;
+    transition: color .3s;
+  }
+  #ritorna:hover { color: var(--accent); }
+
+  /* wordmark in alto centro */
+  #wordmark {
+    position: fixed; top: 3.5vh; left: 50%; transform: translateX(-50%);
+    z-index: 60; text-align: center;
+    color: #f7f1e6; mix-blend-mode: screen;
+    text-decoration: none;
+    font-family: "Kode Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  #wordmark .nome {
+    font-size: clamp(20px, 2.6vw, 32px); letter-spacing: .04em;
+    text-shadow: 0 2px 28px rgba(0,0,0,.85);
+  }
+  #wordmark .nome .cancelletto { color: var(--accent); padding: 0 .04em; }
+
+  /* hashtag visibile in alto a destra */
+  #tw3Hashtag {
+    position: fixed; top: 2.4vh; right: 2.4vw; z-index: 60;
+    font-family: -apple-system, system-ui, sans-serif;
+    font-size: 11px; letter-spacing: .22em; text-transform: uppercase;
+    color: rgba(243,236,224,.7); text-decoration: none;
+    display: flex; flex-direction: column; align-items: flex-end; gap: .25em;
+    line-height: 1;
+    transition: color .3s;
+  }
+  #tw3Hashtag:hover { color: var(--accent); }
+  #tw3Hashtag .sotto {
+    font-size: 9px; letter-spacing: .16em;
+    color: rgba(212,165,116,.6);
+    text-transform: lowercase;
+    font-style: italic;
+  }
+
+  /* hero */
+  #hero {
+    padding: 16vh 6vw 1vh; text-align: center;
+    max-width: 72ch; margin: 0 auto;
+  }
+  #hero .pretitolo {
+    font-size: 11px; letter-spacing: .28em; text-transform: uppercase;
+    color: var(--dim2); margin-bottom: 1.5em;
+    text-shadow: 0 1px 12px rgba(0,0,0,.8);
+  }
+  #hero .iconaPietra {
+    font-size: clamp(56px, 8vw, 88px);
+    line-height: 1;
+    margin-bottom: .4em;
+    display: block;
+    filter: drop-shadow(0 6px 24px rgba(0,0,0,.6));
+  }
+  #hero h1 {
+    font-family: "Caveat", Georgia, serif;
+    font-size: clamp(56px, 9vw, 108px);
+    color: var(--ink); font-weight: 500;
+    line-height: 1.05;
+    margin-bottom: .35em;
+    text-shadow: 0 4px 32px rgba(0,0,0,.85);
+  }
+  #hero .conteggio {
+    display: inline-flex; align-items: center; gap: .7em;
+    margin-bottom: 1.6em;
+    padding: 0;
+    background: none;
+    border: none;
+    box-shadow: none;
+  }
+  #hero .conteggio .numero {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 1.8em; height: 1.8em;
+    font-family: "Kode Mono", monospace;
+    font-size: clamp(14px, 1.8vw, 18px);
+    font-weight: 700;
+    color: var(--bg);
+    background: var(--accent);
+    border-radius: 999px;
+    padding: 0 .35em;
+    box-shadow: 0 2px 10px rgba(212,165,116,.4), inset 0 -1px 0 rgba(0,0,0,.15);
+    font-variant-numeric: tabular-nums;
+  }
+  #hero .conteggio .etichetta {
+    font-family: -apple-system, system-ui, sans-serif;
+    font-size: clamp(11px, 1.2vw, 13px);
+    letter-spacing: .16em; text-transform: uppercase;
+    color: var(--ink);
+    text-shadow: 0 2px 14px rgba(0,0,0,.85);
+    font-weight: 600;
+  }
+  #hero .concetto {
+    font-style: italic; color: var(--dim2);
+    font-size: clamp(15px, 1.7vw, 18px);
+    line-height: 1.65;
+    max-width: 52ch; margin: 0 auto 1.4em;
+    text-shadow: 0 2px 16px rgba(0,0,0,.8);
+  }
+
+  /* CTA componi — PRIMARIA, grande */
+  #cta {
+    text-align: center;
+    padding: 0 6vw 4vh;
+    margin-top: -1vh;
+  }
+  #cta .componi {
+    display: inline-block;
+    font-family: -apple-system, system-ui, sans-serif;
+    font-size: clamp(15px, 1.9vw, 19px);
+    letter-spacing: .14em; text-transform: uppercase; font-weight: 500;
+    color: var(--ink); text-decoration: none;
+    border: 1.5px solid var(--accent);
+    padding: 1.1em 2.4em; border-radius: 999px;
+    background: rgba(212,165,116,.14);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    transition: all .3s;
+    box-shadow: 0 4px 32px rgba(0,0,0,.4);
+  }
+  #cta .componi:hover {
+    background: var(--accent); color: var(--bg);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 36px rgba(212,165,116,.3);
+  }
+
+  /* sezione hashtag — SECONDARIA, piccola */
+  #invito {
+    margin: 0 auto 6vh;
+    max-width: 60ch;
+    padding: 0 6vw;
+    text-align: center;
+  }
+  #invito .testo {
+    font-size: clamp(11px, 1.2vw, 13px);
+    color: var(--dim2);
+    margin-bottom: .8em;
+    text-shadow: 0 2px 14px rgba(0,0,0,.8);
+    font-style: italic;
+  }
+  #invito .tag {
+    display: inline-block;
+    font-family: "Kode Mono", monospace;
+    font-size: clamp(12px, 1.3vw, 14px);
+    color: var(--accent);
+    letter-spacing: .06em;
+    padding: .35em .85em;
+    border: 1px solid rgba(212,165,116,.3);
+    border-radius: 999px;
+    background: rgba(10,8,5,.35);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    text-decoration: none;
+    transition: all .3s;
+  }
+  #invito .tag:hover {
+    background: rgba(212,165,116,.12);
+    border-color: var(--accent);
+  }
+
+  /* sezione "guarda le pietre donate" */
+  #galleria {
+    margin-top: auto;
+    padding: 6vh 6vw 14vh;
+    text-align: center;
+    border-top: 1px solid rgba(243,236,224,.08);
+    background: linear-gradient(180deg,
+      rgba(10,8,5,0) 0%,
+      rgba(10,8,5,.5) 40%,
+      rgba(10,8,5,.8) 100%);
+  }
+  #galleria .pretitolo {
+    font-size: 12px; letter-spacing: .24em; text-transform: uppercase;
+    color: var(--dim2); font-weight: 600;
+    margin-bottom: 1.2em;
+    text-shadow: 0 2px 14px rgba(0,0,0,.85);
+  }
+  #galleria h2 {
+    font-family: "Caveat", Georgia, serif;
+    font-size: clamp(32px, 5vw, 48px);
+    color: var(--ink); font-weight: 500;
+    line-height: 1.15;
+    margin-bottom: .6em;
+    text-shadow: 0 3px 24px rgba(0,0,0,.8);
+  }
+  #galleria .sub {
+    font-style: italic; color: var(--dim2);
+    font-size: clamp(14px, 1.5vw, 16px);
+    max-width: 48ch; margin: 0 auto 2.4em;
+    line-height: 1.6;
+  }
+  #galleria .vai {
+    display: inline-flex; align-items: center; gap: .7em;
+    font-family: -apple-system, system-ui, sans-serif;
+    font-size: 13px; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--ink); text-decoration: none;
+    border: 1px solid var(--accent);
+    padding: 1em 2em; border-radius: 999px;
+    background: rgba(212,165,116,.12);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    transition: all .3s;
+  }
+  #galleria .vai:hover {
+    background: var(--accent); color: var(--bg);
+    transform: translateY(-2px);
+  }
+  #galleria .vai svg { width: 16px; height: 16px; }
+
+  /* footer */
+  #tw3Footer {
+    padding: 3vh 6vw 4vh;
+    display: flex; flex-direction: column; align-items: center; gap: .9em;
+    font-family: -apple-system, system-ui, sans-serif;
+    font-size: 11px; letter-spacing: .04em;
+    color: rgba(243,236,224,.55); text-align: center;
+    background: rgba(5,4,2,.7);
+  }
+  #tw3Footer .tw3Testo { font-style: italic; }
+  #tw3Footer .tw3Social { display: flex; gap: .5em; align-items: center; }
+  #tw3Footer .tw3Social a {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: rgba(243,236,224,.08);
+    border: 1px solid rgba(243,236,224,.14);
+    color: rgba(243,236,224,.7);
+    display: inline-flex; align-items: center; justify-content: center;
+    transition: background .3s, color .3s, border-color .3s;
+  }
+  #tw3Footer .tw3Social a:hover {
+    color: var(--accent);
+    background: rgba(212,165,116,.15);
+    border-color: rgba(212,165,116,.45);
+  }
+  #tw3Footer .tw3Social svg { display: block; }
+  #tw3Footer .tw3Legal {
+    display: flex; align-items: center; justify-content: center;
+    gap: .5em; font-size: 10px; color: rgba(243,236,224,.35);
+  }
+  #tw3Footer .tw3Legal a { color: rgba(243,236,224,.55); text-decoration: none; }
+  #tw3Footer .tw3Legal a:hover { color: var(--accent); }
+
+  @media (max-width: 640px) {
+    /* HEADER unificato (coerente con index e pagine acqua) */
+    body { padding-top: 56px; padding-bottom: 72px; }
+    #wordmark {
+      top: 0; left: 0; right: 0;
+      transform: none;
+      height: 56px;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(15,10,6,.75);
+      -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(243,236,224,.08);
+      z-index: 70;
+    }
+    #wordmark .nome { font-size: 18px; }
+
+    #ritorna {
+      top: 10px; left: 10px;
+      z-index: 75;
+      width: 40px; height: 36px;
+      display: flex; align-items: center; justify-content: center;
+      padding: 0;
+      background: rgba(15,10,6,.5);
+      border: 1px solid rgba(243,236,224,.18);
+      border-radius: 10px;
+      font-size: 0; line-height: 1;
+      color: rgba(243,236,224,.85);
+    }
+    #ritorna::before {
+      content: "←";
+      display: inline-block;
+      font-size: 18px;
+      letter-spacing: 0;
+    }
+
+    #tw3Hashtag {
+      top: 22px; right: 12px;
+      z-index: 75;
+      font-size: 10px; letter-spacing: .12em;
+    }
+    #tw3Hashtag .sotto { display: none; }
+
+    /* HERO */
+    #hero { padding: 24px 6vw 18px; }
+    #hero h1 { font-size: clamp(22px, 6vw, 30px); }
+    #hero .conteggio .numero { font-size: clamp(40px, 12vw, 56px); }
+    #hero .concetto { font-size: 13px; max-width: 36ch; }
+
+    /* CTA */
+    #cta { padding: 0 6vw 10px; }
+    #cta .componi {
+      font-size: 12px;
+      padding: 12px 18px;
+      min-height: 44px;
+    }
+
+    /* Invito + galleria: tap target ≥44px */
+    #galleria .vai {
+      font-size: 12px;
+      padding: 12px 18px;
+      min-height: 44px;
+    }
+
+    /* Footer fisso in basso */
+    #tw3Footer {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      transform: none;
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 14px calc(8px + env(safe-area-inset-bottom, 0));
+      background: rgba(15,10,6,.7);
+      -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+      border-top: 1px solid rgba(243,236,224,.08);
+      z-index: 70;
+    }
+    #tw3Footer .tw3Testo { display: none; }
+    #tw3Footer .tw3Social { gap: 8px; margin-left: auto; }
+    #tw3Footer .tw3Social a { width: 36px; height: 36px; }
+  }
+</style>
+</head>
+<body>
+
+  <a id="ritorna" href="index.html?skip=1">← scegli un'acqua</a>
+
+  <a id="wordmark" href="index.html?skip=1">
+    <div class="nome">tr<span class="cancelletto">#</span>acque</div>
+  </a>
+
+  <a id="tw3Hashtag" href="https://www.instagram.com/explore/tags/threewaterpoetry/" target="_blank" rel="noopener">
+    <span class="tag">#threewaterpoetry</span>
+    <span class="sotto">combined digital poetry</span>
+  </a>
+
+  <section id="hero">
+    <div class="iconaPietra" aria-hidden="true">🪨</div>
+    <h1>Le pietre più belle.</h1>
+    <div class="conteggio">
+      <span class="numero" id="conteggio">0</span>
+      <span class="etichetta">pietre (poesie) donate finora</span>
+    </div>
+    <p class="concetto">
+      I pinguini cercano la pietra più bella.<br>
+      Qui le pietre sono poesie da dedicare e che testimoniano un incontro tra il lettore e le mie parole.
+    </p>
+  </section>
+
+  <div id="cta">
+    <a class="componi" href="index.html?skip=1">← componi la tua poesia</a>
+  </div>
+
+  <section id="invito">
+    <p class="testo">Poi condividila con l'hashtag</p>
+    <a class="tag" href="https://www.instagram.com/explore/tags/threewaterpoetry/" target="_blank" rel="noopener">#threewaterpoetry</a>
+  </section>
+
+  <section id="galleria">
+    <div class="pretitolo">il giardino di pietre</div>
+    <h2>Guarda le pietre (poesie)<br>donate dagli altri</h2>
+    <a class="vai" href="https://www.instagram.com/explore/tags/threewaterpoetry/" target="_blank" rel="noopener">
+      vai su Instagram
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+    </a>
+  </section>
+
+  <footer id="tw3Footer">
+    <span class="tw3Social">
+      <a href="https://adrianofontanari.com" target="_blank" rel="noopener" title="adrianofontanari.com" aria-label="Sito web"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></a>
+      <a href="https://www.instagram.com/adrianofontanari/" target="_blank" rel="noopener" title="Instagram" aria-label="Instagram"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg></a>
+    </span>
+    <span class="tw3Testo"><em>Copyright © 2026 - Adriano Fontanari</em></span>
+    <div class="tw3Legal">
+      <a href="privacy.html">Privacy</a>
+      <span aria-hidden="true">·</span>
+      <a href="cookie-policy.html">Cookie</a>
+      <span aria-hidden="true">·</span>
+      <a href="#" onclick="apriPreferenzeCookie(event)">Preferenze cookie</a>
+    </div>
+  </footer>
+
+<script src="pebble-api.js"></script>
+<script>
+  (async () => {
+    const el = document.getElementById("conteggio");
+    if (!el || typeof PEBBLE_API === "undefined") return;
+    let target = 0;
+    try {
+      const n = await PEBBLE_API.fetchCount();
+      target = (typeof n === "number" && !isNaN(n)) ? n : 0;
+    } catch (e) { target = 0; }
+
+    if (target <= 0) { el.textContent = "0"; return; }
+
+    // count-up animato: easing out cubico, durata proporzionale ma cappata
+    const durata = Math.min(1600, 600 + target * 90);
+    const inizio = performance.now();
+    const easeOut = t => 1 - Math.pow(1 - t, 3);
+
+    function tick(now) {
+      const t = Math.min(1, (now - inizio) / durata);
+      const val = Math.round(easeOut(t) * target);
+      el.textContent = val;
+      if (t < 1) requestAnimationFrame(tick);
+      else el.textContent = target;
+    }
+    requestAnimationFrame(tick);
+  })();
+
+  // fade-in di arrivo
+  requestAnimationFrame(() => document.body.classList.add("pronto"));
+
+  // fade-out smooth quando si naviga via verso la home / pagine acqua
+  function navigaConFade(url) {
+    if (document.body.classList.contains("uscita")) return;
+    document.body.classList.add("uscita");
+    setTimeout(() => { window.location.href = url; }, 1550);
+  }
+  document.querySelectorAll('a[href^="index.html"]').forEach(a => {
+    a.addEventListener("click", (e) => {
+      if (a.target === "_blank") return;
+      e.preventDefault();
+      navigaConFade(a.getAttribute("href"));
+    });
+  });
+</script>
+
+  <style>
+  /* Landscape su mobile: copriamo con un invito a ruotare (no lock orientamento via web). */
+  #ruotaSchermo { display: none; }
+  @keyframes tw3RuotaHint { 0%,100%{transform:rotate(0)} 50%{transform:rotate(-88deg)} }
+  @media (orientation: landscape) and (max-height: 540px) and (pointer: coarse) {
+    #ruotaSchermo {
+      display: flex; position: fixed; inset: 0; z-index: 99999;
+      flex-direction: column; align-items: center; justify-content: center;
+      gap: 1em; text-align: center; padding: 7vw;
+      background: #0f0a06; color: rgba(243,236,224,.92);
+      font-family: -apple-system, system-ui, sans-serif;
+    }
+    #ruotaSchermo .tw3RuotaIcona { font-size: 46px; line-height: 1; animation: tw3RuotaHint 2.6s ease-in-out infinite; }
+    #ruotaSchermo p { margin: 0; font-size: 17px; letter-spacing: .03em; }
+    #ruotaSchermo span { font-size: 11px; opacity: .55; letter-spacing: .18em; text-transform: uppercase; }
+  }
+  </style>
+  <div id="ruotaSchermo" aria-hidden="true">
+    <div class="tw3RuotaIcona">📱</div>
+    <p>Ruota il telefono in verticale</p>
+    <span>tr#acque si compone in portrait</span>
+  </div>
+</body>
+</html>

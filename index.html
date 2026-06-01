@@ -1,0 +1,1262 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tr#acque · quando l'incontro diventa arte</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kode+Mono:wght@400..700&display=swap" rel="stylesheet">
+
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('consent', 'default', {
+    'ad_storage':'denied','ad_user_data':'denied','ad_personalization':'denied',
+    'analytics_storage':'denied','functionality_storage':'granted',
+    'personalization_storage':'denied','security_storage':'granted','wait_for_update':500
+  });
+</script>
+<!-- Google Analytics 4 — caricato SOLO dopo il consenso "analytics" (gestito da CookieConsent) -->
+<script type="text/plain" data-category="analytics" src="https://www.googletagmanager.com/gtag/js?id=G-WERJ21EM29"></script>
+<script type="text/plain" data-category="analytics">
+  gtag('js', new Date());
+  gtag('config', 'G-WERJ21EM29');
+</script>
+
+<!-- Cookie consent: vanilla-cookieconsent (open source, MIT — gratis, nessun account) -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/vanilla-cookieconsent@3.1.0/dist/cookieconsent.css">
+<link rel="stylesheet" href="cookie-consent.css">
+<script defer src="https://cdn.jsdelivr.net/npm/vanilla-cookieconsent@3.1.0/dist/cookieconsent.umd.js"></script>
+<script defer src="cookie-consent.js"></script>
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    height: 100vh; overflow: hidden;
+    display: flex; flex-direction: row;
+    font-family: "Kode Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    background: #05070d;
+  }
+
+  .pannello {
+    position: relative;
+    flex: 0;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; overflow: hidden;
+    text-decoration: none; color: #f3f0ea;
+    transition:
+      flex 1.4s cubic-bezier(.16,1,.3,1),
+      opacity 1.6s ease;
+    opacity: 0;
+  }
+  /* Libellule è la prima scena: parte già a TUTTO SCHERMO, solo fade-in (niente "zoom" da sinistra) */
+  #libellule { flex: 1; }
+  /* ogni pannello entra uno alla volta */
+  .pannello.visibile { flex: 1; opacity: 1; }
+  /* durante la rivelazione i click sono bloccati: si entra nelle sottosezioni solo a scena completa */
+  body.in-rivelazione .pannello { pointer-events: none; cursor: default; }
+  /* finché la scena non è rivelata, i pannelli non devono essere cliccabili
+     (la soglia è sopra ma con pointer-events ridotti durante la ricarica) */
+  body:not(.rivelato) .pannello { pointer-events: none; cursor: default; }
+
+  /* SKIP: quando si arriva con ?skip=1 (da componi/connessioni via "scegli un'altra
+     acqua"), tutto deve apparire ISTANTANEO — niente fade della soglia, niente
+     fade-in dei pannelli. La classe viene rimossa dopo qualche ms perché le
+     transizioni successive (hover, "torna alla home") tornino normali. */
+  /* nota: body.skip stesso NON è nella lista — vogliamo che la sua
+     opacity continui a transitare (fade-in d'arrivo). #incipit/#azione
+     sono fuori dalla lista perché vogliamo che facciano una dissolvenza
+     loro propria (vedi body.skip-arriving sotto). Solo soglia/pannelli/
+     libellula devono apparire istantaneamente al loro posto finale. */
+  body.skip #soglia,
+  body.skip .pannello,
+  body.skip #soglia .libellula,
+  body.skip #soglia .contenuto {
+    transition: none !important;
+    animation: none !important;
+  }
+  /* Arrivo da sotto-pagina ("tr#acque" / "scegli un'altra acqua"):
+     "Mi sento" e "le parole di Adriano" fanno una dissolvenza propria,
+     più rapida e leggera della sequenza cinematica del primo caricamento.
+     Le altre proprietà (top, transform, font-size) NON transitano — lo
+     stato finale è già applicato istantaneamente quando entrano in scena. */
+  body.skip-arriving #incipit,
+  body.skip-arriving #azione,
+  body.skip-arriving .pannello {
+    transition: opacity 1.2s cubic-bezier(.4,0,.2,1) !important;
+  }
+  /* "fadein": stato transitorio per pannelli che hanno visibile (quindi
+     flex: 1, già in posizione) ma devono partire opacity 0 e fadare in */
+  .pannello.fadein { opacity: 0 !important; }
+
+  /* ── USCITA: transizione smooth quando si clicca un pannello ──
+     Il pannello scelto cresce DALLA SUA POSIZIONE (sinistra/centro/destra)
+     occupando lo spazio liberato dagli altri due, che si comprimono in
+     larghezza ma restano OPACHI: così non si vede mai il body nero sotto.  */
+  body.uscita .pannello {
+    pointer-events: none;
+    transition: flex 1.1s cubic-bezier(.16,1,.3,1);
+  }
+  body.uscita .pannello:not(.scelto) { flex: 0.001; }
+  body.uscita .pannello.scelto { flex: 100; }
+  body.uscita .pannello.scelto .sfondo {
+    transform: scale(1.08);
+    filter: saturate(1.05) brightness(.92);
+    transition: transform 1.1s cubic-bezier(.16,1,.3,1), filter 1.1s ease;
+  }
+  body.uscita #wordmark,
+  body.uscita #footer,
+  body.uscita #infoBtn,
+  body.uscita #hashtag,
+  body.uscita #pebbleLink {
+    opacity: 0 !important;
+    transition: opacity .7s ease;
+    pointer-events: none;
+  }
+  /* fade-out smooth verso pietre.html — stesso ritmo delle pagine acqua */
+  body.uscita-pebble { opacity: 0; transition: opacity 1.8s cubic-bezier(.4,0,.2,1); }
+  /* la sequenza di rivelazione usa una transizione più lenta e cinematica */
+  body.in-rivelazione .pannello { transition: flex 3.5s cubic-bezier(.16,1,.3,1), opacity 2.4s ease; }
+  /* hover tra sezioni — solo a scena rivelata, solo sui pannelli visibili */
+  body.rivelato:hover .pannello.visibile { flex: .55; }
+  body.rivelato .pannello.visibile:hover { flex: 2.2; }
+
+  .sfondo {
+    position: absolute; inset: 0;
+    background-size: cover; background-position: center;
+    transition: transform 1.2s ease, filter .6s ease;
+    filter: saturate(.9) brightness(.82);
+  }
+  .pannello:hover .sfondo { transform: scale(1.06); filter: saturate(1.05) brightness(.95); }
+
+  .velo { position: absolute; inset: 0; }
+
+  .testo {
+    position: relative; z-index: 2; text-align: center; padding: 0 8vw;
+    transform: translateY(0); transition: transform .6s ease;
+  }
+  .titolo {
+    font-size: clamp(20px, 3.4vw, 42px); font-weight: 500;
+    line-height: 1.2; letter-spacing: -.01em;
+    text-shadow: 0 2px 30px rgba(0,0,0,.6);
+  }
+  /* "Come" piccolo come occhiello sopra al titolo della sezione */
+  .titolo .come {
+    display: block;
+    font-family: -apple-system, system-ui, sans-serif;
+    font-size: .32em; font-weight: 400;
+    letter-spacing: .25em; text-transform: uppercase;
+    color: #c9a583; opacity: .8;
+    margin-bottom: .35em;
+  }
+  /* il titolo libellule wrappa su 2 righe ("una" / "Libellula"); il flex
+     center centrerebbe entrambe le righe sul centro del pannello, lasciando
+     "una" più in alto di "un'Onda" e "Conness*". Sposto il blocco in giù di
+     mezza riga (transform = no reflow) così la prima riga "una" cade al
+     baseline degli altri due pannelli. */
+  #libellule .titolo { transform: translateY(.92em); }
+  /* .sotto: extra margin-top perché il titolo di Libellule è su 2 righe
+     ("una" / "Libellula") e altrimenti il sottotesto lo tocca */
+  #libellule .sotto { transform: translateY(.92em); margin-top: 1.8em; }
+  .sotto {
+    margin-top: .9em;
+    font-size: clamp(11px, 1.3vw, 15px); opacity: 0;
+    line-height: 1.55; letter-spacing: .01em;
+    transition: opacity .5s ease .1s;
+  }
+  .pannello:hover .sotto { opacity: .85; }
+  .occhiello {
+    font-family: -apple-system, system-ui, sans-serif;
+    text-transform: uppercase; letter-spacing: .35em;
+    font-size: clamp(9px, 1vw, 11px); opacity: .55;
+    margin-bottom: 1.2em; color: #c9a583;
+  }
+  /* badge "Anteprima" + nota — ancorati in basso al pannello (position absolute)
+     così NON spingono in alto il titolo "Come Conness*" rispetto agli altri
+     due pannelli, che non hanno questi elementi. Allineamento dei tre titoli
+     preservato a costo nullo. */
+  .anteprimaBlocco {
+    position: absolute; left: 0; right: 0; bottom: 9vh;
+    z-index: 2; text-align: center; padding: 0 8vw;
+    pointer-events: none;
+    opacity: 0; transition: opacity .5s ease .1s;
+  }
+  .pannello:hover .anteprimaBlocco { opacity: 1; }
+  .anteprima {
+    display: inline-flex; align-items: baseline;
+    font-family: -apple-system, system-ui, sans-serif;
+    font-size: clamp(9px, .95vw, 11px); font-weight: 600;
+    letter-spacing: .14em; text-transform: uppercase;
+    color: #c9a583;
+    border: 1px solid rgba(201,165,131,.5);
+    border-radius: 999px; padding: .4em .9em;
+    background: rgba(201,165,131,.08);
+    backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+  }
+  .anteprima-nota {
+    display: block; margin: .6em auto 0;
+    max-width: 28ch; line-height: 1.45;
+    font-family: -apple-system, system-ui, sans-serif;
+    font-size: clamp(9px, .9vw, 11px); letter-spacing: .03em;
+    font-style: italic; color: rgba(243,240,234,.5);
+    text-transform: none;
+  }
+
+  /* ── 1. LIBELLULE ── */
+  #libellule .sfondo { background-image: url("libellule.png"); }
+  #libellule .velo {
+    background: linear-gradient(180deg, rgba(5,7,13,.25), rgba(5,7,13,.55));
+  }
+
+  /* ── 2. LE ONDE ── */
+  #onde .sfondo { background-image: url("onde.png"); }
+  #onde .velo {
+    background: linear-gradient(180deg, rgba(5,7,13,.25), rgba(5,7,13,.55));
+  }
+
+  /* ── 3. IL MARE ── */
+  #mare .sfondo {
+    background-image: url("riconoscimento_poetry_adriano_fontanari.png");
+  }
+  #mare .velo {
+    background: linear-gradient(180deg, rgba(5,7,13,.25), rgba(5,7,13,.55));
+  }
+
+  /* ── LA SOGLIA ── */
+  #soglia {
+    position: fixed; inset: 0; z-index: 50;
+    background: #05070d; cursor: pointer;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center; padding: 0 8vw;
+    transition: opacity 2.0s ease;
+    overflow: hidden;
+  }
+  #soglia.svanita { opacity: 0; pointer-events: none; }
+  #soglia .contenuto { transition: opacity 1.2s ease; }
+  /* una volta partita la sequenza la soglia non riceve più click */
+  #soglia.contenuto-via { cursor: default; pointer-events: none; }
+  /* durante la ricarica (apertura iniziale o "torna alla home") la soglia
+     mostra il cursore default; i click vengono ignorati lato JS, ma la soglia
+     deve restare a coprire i pannelli sotto (niente pointer-events: none, o
+     i click la attraversano e finiscono su #libellule) */
+  #soglia.in-ricarica { cursor: default; }
+  /* solo il testo della soglia sparisce: la libellula continua a volare */
+  #soglia.contenuto-via .contenuto { opacity: 0; pointer-events: none; }
+  #soglia .sfondoSoglia {
+    position: absolute; inset: 0; z-index: 0;
+    background-image: url("soglia.png");
+    background-size: cover; background-position: center;
+    filter: saturate(.95) brightness(.82);
+  }
+  #soglia .veloSoglia {
+    position: absolute; inset: 0; z-index: 1;
+    background:
+      radial-gradient(ellipse at center, rgba(5,7,13,.15) 0%, rgba(5,7,13,.55) 55%, rgba(5,7,13,.85) 100%),
+      linear-gradient(180deg, rgba(5,7,13,.35) 0%, rgba(5,7,13,.15) 40%, rgba(5,7,13,.7) 100%);
+  }
+  #soglia .contenuto {
+    position: relative; z-index: 2;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    max-width: 38ch;
+  }
+  #soglia .tesi {
+    color: rgba(201,165,131,.85);
+    font-size: clamp(11px, 1.1vw, 14px);
+    letter-spacing: .18em; text-transform: uppercase;
+    margin-bottom: 2.4em;
+    opacity: 0; animation: emergi 1.2s ease .15s forwards;
+  }
+  #soglia .invito {
+    color: #f3f0ea;
+    font-size: clamp(18px, 2.4vw, 30px); line-height: 1.4;
+    letter-spacing: -.005em;
+    text-shadow: 0 2px 30px rgba(0,0,0,.7);
+    opacity: 0; animation: emergi 1.4s ease .7s forwards;
+  }
+  #soglia .invito .firma { color: #c9a583; white-space: nowrap; }
+  #soglia .versi {
+    color: rgba(243,240,234,.78);
+    margin-top: 2.6em;
+    font-size: clamp(12px, 1.35vw, 17px); line-height: 1.9;
+    letter-spacing: .015em;
+  }
+  #soglia .versi span { display: block; opacity: 0; animation: emergi 1.4s ease forwards; }
+  #soglia .versi .v1 { animation-delay: 1.4s; }
+  #soglia .versi .v2 { animation-delay: 1.8s; }
+  #soglia .versi .v3 { animation-delay: 2.2s; }
+  #soglia .versi .firma-poesia {
+    margin-top: 1em; color: rgba(201,165,131,.85);
+    font-size: .92em; letter-spacing: .04em;
+    animation-delay: 2.8s;
+  }
+  #soglia .pietreDonate {
+    margin-top: 2.4em; opacity: 0;
+    font-family: -apple-system, system-ui, sans-serif;
+    text-transform: uppercase; letter-spacing: .22em;
+    font-size: 11px; color: rgba(243,240,234,.55);
+    display: inline-flex; align-items: center; gap: .6em;
+    animation: emergi 1.4s ease 2.8s forwards;
+  }
+  #soglia .pietreDonate .pietra { font-size: 13px; }
+  #soglia .pietreDonate .parentetica { opacity: .55; letter-spacing: .12em; }
+  #soglia .pietreDonate .conteggio { color: #c9a583; font-weight: 600; }
+  #soglia .entra {
+    margin-top: 2.2em; opacity: 0;
+    font-family: -apple-system, system-ui, sans-serif;
+    text-transform: uppercase; letter-spacing: .3em;
+    font-size: 10px; color: rgba(243,240,234,.55);
+    animation: emergi 1.4s ease 3.2s forwards;
+  }
+  @keyframes emergi { to { opacity: 1; } }
+
+  /* ── LIBELLULA della soglia ── */
+  #soglia .libellula {
+    position: absolute; z-index: 3;
+    width: 38px; height: 38px;
+    left: 0; top: 0;
+    pointer-events: none;
+    opacity: 0;
+    transform: translate3d(50vw, 50vh, 0) rotate(0deg);
+    transition:
+      transform 5.5s cubic-bezier(.45,.05,.55,.95),
+      opacity 1.6s ease;
+    will-change: transform, opacity;
+  }
+  #soglia.svanita .libellula { opacity: 0; }
+  #soglia .libellula.visibile { opacity: .78; }
+  #soglia .libellula.posata { transition-duration: 2.2s; }
+  #soglia .libellula svg { width: 100%; height: 100%; display: block; overflow: visible; }
+  #soglia .libellula .ala {
+    transform-origin: 50% 50%;
+    transform-box: fill-box;
+    animation: battito .14s ease-in-out infinite alternate;
+  }
+  #soglia .libellula .ala.dx { animation-delay: .03s; }
+  #soglia .libellula.posata .ala {
+    animation-duration: 1.6s;
+    animation-timing-function: ease-in-out;
+  }
+  @keyframes battito {
+    from { transform: scaleY(1) scaleX(1); }
+    to   { transform: scaleY(.25) scaleX(.92); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #soglia .libellula { display: none; }
+  }
+
+  /* "Iniziamo" — transizione iniziale dopo la soglia */
+  #iniziamo {
+    position: fixed; inset: 0; z-index: 55;
+    display: flex; align-items: center; justify-content: center;
+    pointer-events: none; text-align: center;
+    color: #f3f0ea;
+    font-size: clamp(32px, 5vw, 64px);
+    letter-spacing: .06em;
+    text-shadow: 0 2px 30px rgba(0,0,0,.7);
+    opacity: 0;
+    transition: opacity 1.8s ease;
+  }
+  #iniziamo.visibile { opacity: .95; }
+
+  /* incipit "Mi sento…" — parte centrato, poi sale */
+  #incipit {
+    position: fixed; left: 0; right: 0; z-index: 54;
+    top: 50%; text-align: center; pointer-events: none;
+    color: #f3f0ea;
+    font-size: clamp(26px, 3.4vw, 44px);
+    letter-spacing: .04em; opacity: 0;
+    text-shadow: 0 2px 24px rgba(0,0,0,.7);
+    transform: translateY(-50%);
+    transition:
+      opacity 1.8s ease,
+      top 2.0s cubic-bezier(.16,1,.3,1),
+      font-size 2.0s cubic-bezier(.16,1,.3,1),
+      transform 2.0s cubic-bezier(.16,1,.3,1);
+  }
+  #incipit.visibile { opacity: .92; }
+  #incipit.alto {
+    top: 22vh;
+    transform: translateY(0);
+    font-size: clamp(18px, 2.2vw, 30px);
+  }
+
+  #azione {
+    position: fixed; left: 0; right: 0; z-index: 4;
+    top: 29vh; text-align: center; pointer-events: none;
+    color: rgba(243,240,234,.6);
+    font-family: -apple-system, system-ui, sans-serif;
+    font-size: clamp(10px, 1.1vw, 13px);
+    letter-spacing: .28em; text-transform: uppercase;
+    text-shadow: 0 2px 18px rgba(0,0,0,.7);
+    opacity: 0; transition: opacity 1.4s ease;
+  }
+  #azione.visibile { opacity: 1; }
+
+  /* wordmark + link Pebble */
+  #wordmark {
+    position: fixed; top: 3.5vh; left: 50%; transform: translateX(-50%);
+    z-index: 60; text-align: center; pointer-events: none;
+    color: #f3f0ea; mix-blend-mode: screen;
+  }
+  #wordmark .nome {
+    font-size: clamp(24px, 3vw, 40px); letter-spacing: .04em;
+    text-shadow: 0 2px 24px rgba(0,0,0,.7);
+  }
+  #wordmark .nome .cancelletto {
+    color: #c9a583;
+    padding: 0 .04em;
+  }
+  #wordmark .glossa {
+    font-family: -apple-system, system-ui, sans-serif;
+    font-size: clamp(10px, 1vw, 12px); letter-spacing: .3em;
+    text-transform: uppercase; opacity: 0; margin-top: .8em;
+    transition: opacity .6s ease;
+  }
+  body:hover #wordmark .glossa { opacity: .6; }
+
+  /* hashtag in alto a destra */
+  #hashtag {
+    position: fixed; top: 2.4vh; right: 2.4vw; z-index: 60;
+    font-family: -apple-system, system-ui, sans-serif;
+    font-size: 11px; letter-spacing: .22em; text-transform: uppercase;
+    color: rgba(243,240,234,.6);
+    transition: color .3s;
+    display: flex; flex-direction: column; align-items: flex-end; gap: .25em;
+    text-decoration: none;
+    line-height: 1;
+  }
+  #hashtag .sotto {
+    font-size: 9px; letter-spacing: .16em;
+    color: rgba(201,165,131,.55);
+    text-transform: lowercase;
+    font-style: italic;
+    opacity: 1; margin-top: 0;
+  }
+
+  /* pulsante info "cosa è tre acque" */
+  #infoBtn {
+    position: fixed; top: 2.4vh; left: 2.4vw; z-index: 60;
+    width: 30px; height: 30px; border-radius: 50%;
+    border: 1px solid rgba(243,240,234,.35);
+    background: rgba(5,7,13,.3);
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    color: rgba(243,240,234,.75);
+    font-family: Georgia, "Times New Roman", serif;
+    font-style: italic; font-size: 16px; line-height: 28px;
+    text-align: center; cursor: pointer;
+    transition: color .3s, border-color .3s;
+  }
+  #infoBtn:hover { color: #c9a583; border-color: rgba(201,165,131,.6); }
+
+  /* overlay popup info */
+  #infoOverlay {
+    position: fixed; inset: 0; z-index: 70;
+    background: rgba(5,7,13,.78);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    display: flex; align-items: center; justify-content: center;
+    padding: 6vw;
+    opacity: 0; pointer-events: none;
+    transition: opacity .4s ease;
+  }
+  #infoOverlay.aperto { opacity: 1; pointer-events: auto; }
+  #infoOverlay .card {
+    position: relative;
+    max-width: 520px; width: 100%;
+    background: rgba(15,18,28,.92);
+    border: 1px solid rgba(201,165,131,.25);
+    border-radius: 8px;
+    padding: 2.4em 2.2em 2em;
+    color: #f3f0ea;
+    box-shadow: 0 20px 60px rgba(0,0,0,.6);
+  }
+  #infoOverlay .card .titolo {
+    font-family: "Kode Mono", ui-monospace, monospace;
+    font-size: 22px; letter-spacing: .02em;
+    color: #c9a583;
+  }
+  #infoOverlay .card .sottotitolo {
+    font-family: Georgia, "Times New Roman", serif;
+    font-style: italic;
+    font-size: 16px;
+    color: rgba(243,240,234,.82);
+    margin-top: .3em; margin-bottom: 1.4em;
+  }
+  #infoOverlay .card p {
+    font-family: -apple-system, system-ui, sans-serif;
+    font-size: 15px; line-height: 1.65;
+    color: rgba(243,240,234,.88);
+    margin-bottom: 1em;
+  }
+  #infoOverlay .card p:last-of-type { margin-bottom: 0; }
+  #infoOverlay .card .hash {
+    color: #c9a583; letter-spacing: .04em;
+  }
+  #infoOverlay .card .credits {
+    margin-top: 1.6em; padding-top: 1.2em;
+    border-top: 1px solid rgba(201,165,131,.18);
+    font-family: -apple-system, system-ui, sans-serif;
+    font-size: 10px; line-height: 1.6;
+    letter-spacing: .04em;
+    color: rgba(243,240,234,.5);
+  }
+  #infoOverlay .card .credits .voce { display: block; }
+  #infoOverlay .card .credits .etichetta {
+    text-transform: uppercase; letter-spacing: .18em;
+    color: rgba(201,165,131,.55);
+    margin-bottom: .5em;
+    font-size: 9px;
+  }
+  #infoOverlay .chiudi {
+    position: absolute; top: .8em; right: 1em;
+    background: none; border: none; cursor: pointer;
+    color: rgba(243,240,234,.55); font-size: 22px;
+    line-height: 1;
+  }
+  #infoOverlay .chiudi:hover { color: #c9a583; }
+
+  /* footer copyright centrato in basso */
+  #footer {
+    position: fixed; bottom: 2.4vh; left: 50%; transform: translateX(-50%);
+    z-index: 60;
+    display: flex; flex-direction: column; align-items: center; gap: .9em;
+    font-family: -apple-system, system-ui, sans-serif;
+    font-size: 11px; letter-spacing: .04em;
+    color: rgba(243,240,234,.55);
+    text-align: center;
+  }
+  /* "torna alla home" — accanto al pulsante info, top-left */
+  #tornaSoglia {
+    position: fixed; top: 2.4vh; left: calc(2.4vw + 38px); z-index: 61;
+    font-family: -apple-system, system-ui, sans-serif;
+    font-size: 11px; letter-spacing: .18em; text-transform: uppercase;
+    color: rgba(243,240,234,.6);
+    border: none; background: none; cursor: pointer;
+    padding: .6em .9em;
+    transition: color .3s, opacity .4s;
+  }
+  #tornaSoglia:hover { color: #c9a583; }
+  body:not(.rivelato) #tornaSoglia { opacity: 0; pointer-events: none; }
+  /* riga 2 del minifooter: social + copyright affiancati, sotto "Pietre Donate" */
+  #footer .footerMeta {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1em;
+  }
+  #footer .testo { font-style: italic; }
+  #footer .testo .short { display: none; }
+  #footer .social { display: flex; gap: .5em; align-items: center; }
+  #footer .social a {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: rgba(243,240,234,.08);
+    border: 1px solid rgba(243,240,234,.12);
+    color: rgba(243,240,234,.65);
+    display: inline-flex; align-items: center; justify-content: center;
+    transition: background .3s, color .3s, border-color .3s;
+  }
+  #footer .social a:hover {
+    color: #c9a583;
+    background: rgba(201,165,131,.12);
+    border-color: rgba(201,165,131,.4);
+  }
+  #footer .social svg { display: block; }
+  /* riga legale: link discreti a policy e preferenze cookie */
+  #footer .footerLegal {
+    display: flex; align-items: center; justify-content: center;
+    gap: .5em; font-size: 10px; letter-spacing: .04em;
+    color: rgba(243,240,234,.35);
+  }
+  #footer .footerLegal a {
+    color: rgba(243,240,234,.55); text-decoration: none;
+  }
+  #footer .footerLegal a:hover { color: #c9a583; }
+  #hashtag {
+    text-decoration: none;
+  }
+  #hashtag:hover { color: #c9a583; }
+
+  /* link Pebble — dentro il footer, sopra il copyright */
+  #pebbleLink {
+    font-family: -apple-system, system-ui, sans-serif;
+    font-size: 11px; letter-spacing: .22em; text-transform: uppercase;
+    color: rgba(243,240,234,.55);
+    text-decoration: none;
+    border: 1px solid rgba(243,240,234,.18);
+    padding: .6em 1em; border-radius: 999px;
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    background: rgba(5,7,13,.3);
+    opacity: 0; transition: opacity .8s ease, color .3s, border-color .3s;
+    display: inline-flex; align-items: center; gap: .6em;
+  }
+  body.rivelato #pebbleLink { opacity: 1; }
+  #pebbleLink:hover { color: #c9a583; border-color: rgba(201,165,131,.5); }
+  #pebbleLink .pietra { font-size: 13px; }
+  #pebbleLink .parentetica { opacity: .55; letter-spacing: .12em; }
+  #pebbleLink .conteggio { color: #c9a583; font-weight: 600; }
+
+  @media (max-width: 640px) {
+    body {
+      flex-direction: column;
+      overflow-y: auto;
+      height: auto;
+      min-height: 100vh;
+      padding-top: 56px;
+      padding-bottom: 0;
+    }
+
+    /* Durante la soglia: header e footer nascosti per non rompere l'immersione */
+    body:not(.rivelato) #wordmark,
+    body:not(.rivelato) #infoBtn,
+    body:not(.rivelato) #hashtag,
+    body:not(.rivelato) #footer {
+      opacity: 0 !important;
+      pointer-events: none;
+      transition: opacity .8s ease;
+    }
+
+    /* Header fisso: una sola fascia in alto con info | wordmark | hashtag */
+    #wordmark {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      transform: none;
+      height: 56px;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(5,7,13,.65);
+      -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(243,240,234,.08);
+      z-index: 70;
+      mix-blend-mode: normal;
+    }
+    #wordmark .nome { font-size: 19px; }
+    #wordmark .glossa { display: none; }
+
+    #infoBtn {
+      top: 10px; left: 10px;
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      line-height: 34px;
+      font-size: 16px;
+      z-index: 75;
+    }
+    /* hashtag compatto per non collidere col wordmark centrato.
+       Su schermi stretti il wordmark "tr#acque" e "#threewaterpoetry"
+       condividono la fascia 56px; serve aria a destra. */
+    #hashtag {
+      top: 20px; right: 10px;
+      z-index: 75;
+      flex-direction: row;
+      align-items: center;
+      gap: 4px;
+      font-size: clamp(7.5px, 2.2vw, 9.5px);
+      letter-spacing: .04em;
+      max-width: 38vw;
+      line-height: 1.1;
+    }
+    #hashtag .sotto { display: none; }
+
+    /* "torna alla home" — icona discreta in header, accanto a info */
+    #tornaSoglia {
+      top: 10px; left: 52px;
+      transform: none;
+      width: 36px; height: 36px;
+      padding: 0;
+      background: rgba(5,7,13,.5);
+      border: 1px solid rgba(243,240,234,.2);
+      border-radius: 50%;
+      font-size: 0;
+      display: flex; align-items: center; justify-content: center;
+      z-index: 75;
+      backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    }
+    #tornaSoglia::before {
+      content: "↺";
+      font-size: 16px; line-height: 1;
+      color: rgba(243,240,234,.85);
+      letter-spacing: 0;
+    }
+
+    /* Pannelli: stack verticale, niente hover. Il pannello "mare" è più
+       alto degli altri perché ospita anche il blocco ANTEPRIMA in fondo. */
+    .pannello, .pannello.visibile,
+    body.rivelato:hover .pannello.visibile,
+    body.rivelato .pannello.visibile:hover {
+      flex: none; min-height: 32vh;
+    }
+    #mare, #mare.visibile,
+    body.rivelato:hover #mare.visibile,
+    body.rivelato #mare.visibile:hover {
+      min-height: 44vh;
+      padding-bottom: 14vh;
+    }
+    .pannello .sotto { opacity: .85; }
+    /* su mobile l'ANTEPRIMA non spinge il titolo ma ha bisogno di
+       margine reale dal centro: il pannello mare è più alto e il
+       badge sta ben sotto, niente overlap con .sotto */
+    .anteprimaBlocco { opacity: 1; bottom: 3vh; padding: 0 4vw; }
+    .anteprima-nota { max-width: 30ch; }
+
+    /* Sequenza testi sopra i pannelli */
+    #incipit.alto { top: 90px; font-size: 22px; }
+    #azione { top: 124px; font-size: 10px; }
+
+    /* Minifooter: scorre in fondo al contenuto (non più barra fissa sempre
+       visibile). Due righe: "Pietre Donate" centrata sopra, social + copyright
+       sotto. margin-top:auto lo tiene in basso quando il contenuto è corto. */
+    #footer {
+      position: static;
+      transform: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+      order: 1; /* il footer è prima dei pannelli nel DOM: lo spingo in fondo */
+      margin-top: auto;
+      width: 100%;
+      padding: 18px 14px calc(18px + env(safe-area-inset-bottom, 0));
+      background: rgba(5,7,13,.7);
+      -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+      border-top: 1px solid rgba(243,240,234,.08);
+      text-align: center;
+    }
+    #pebbleLink {
+      position: static;
+      transform: none;
+      align-self: auto;
+      flex-shrink: 0;
+      padding: 6px 12px;
+      font-size: 10px;
+      letter-spacing: .14em;
+    }
+    #pebbleLink .etichetta .parentetica { display: none; }
+    /* riga 2: social + copyright affiancati e centrati (mobile = layout a lato) */
+    #footer .footerMeta { flex-direction: row; gap: 10px; flex-wrap: wrap; }
+    #footer .testo { display: inline; font-size: 10px; }
+    #footer .testo .full { display: none; }
+    #footer .testo .short { display: inline; }
+    #footer .social { gap: 8px; flex-shrink: 0; }
+    #footer .social a { width: 32px; height: 32px; }
+
+    /* Soglia (entry overlay): font scalati */
+    #soglia { padding: 0 6vw; }
+    #soglia .invito { font-size: 22px; }
+    #soglia .versi { font-size: 14px; margin-top: 1.6em; line-height: 1.7; }
+    #soglia .tesi { font-size: 10px; margin-bottom: 1.4em; }
+    #soglia .pietreDonate { font-size: 10px; margin-top: 1.8em; }
+    #soglia .entra { font-size: 9px; margin-top: 1.6em; letter-spacing: .25em; }
+  }
+</style>
+</head>
+<body>
+
+  <div id="soglia">
+    <div class="sfondoSoglia"></div>
+    <div class="veloSoglia"></div>
+    <div class="contenuto">
+      <div class="tesi">La liminalità che si fonde nello spazio metafisico</div>
+      <div class="invito">Scrivi la tua poesia con le parole di <span class="firma">Adriano</span></div>
+      <div class="versi">
+        <span class="v1">ho attraversato boschi,</span>
+        <span class="v2">ho camminato sotto archi,</span>
+        <span class="v3">solo per raggiungere il mare.</span>
+        <span class="firma-poesia">(AF)</span>
+      </div>
+      <div class="pietreDonate">
+        <span class="pietra">🪨</span>
+        <span class="etichetta">Pietre <span class="parentetica">(Poesie)</span> Donate</span>
+        <span class="conteggio" id="sogliaConteggio">·</span>
+      </div>
+      <div class="entra">tocca per attraversare</div>
+    </div>
+    <div class="libellula" aria-hidden="true">
+      <svg viewBox="-30 -30 60 60" xmlns="http://www.w3.org/2000/svg">
+        <g stroke="#c9a583" stroke-width=".9" fill="rgba(201,165,131,.35)" stroke-linecap="round" stroke-linejoin="round">
+          <ellipse class="ala" cx="-11" cy="-5" rx="13" ry="5"/>
+          <ellipse class="ala dx" cx="11" cy="-5" rx="13" ry="5"/>
+          <ellipse class="ala" cx="-9"  cy="5"  rx="10" ry="4"/>
+          <ellipse class="ala dx" cx="9"   cy="5"  rx="10" ry="4"/>
+        </g>
+        <g stroke="#c9a583" stroke-width="1.2" stroke-linecap="round" fill="#c9a583">
+          <circle cx="0" cy="-9" r="2.2"/>
+          <line x1="0" y1="-7" x2="0" y2="14" stroke-width="1.4"/>
+          <line x1="0" y1="14" x2="0" y2="17" stroke-width="1"/>
+        </g>
+      </svg>
+    </div>
+  </div>
+
+  <div id="wordmark">
+    <div class="nome">tr<span class="cancelletto">#</span>acque</div>
+    <div class="glossa">tre acque · tra le acque</div>
+  </div>
+
+  <button id="infoBtn" type="button" aria-label="Cosa è tre acque">i</button>
+  <a id="hashtag" href="https://www.instagram.com/explore/tags/threewaterpoetry/" target="_blank" rel="noopener">
+    <span class="tag">#threewaterpoetry</span>
+    <span class="sotto">combined digital poetry</span>
+  </a>
+
+  <div id="infoOverlay" role="dialog" aria-modal="true" aria-labelledby="infoTitolo">
+    <div class="card">
+      <button class="chiudi" type="button" aria-label="Chiudi">×</button>
+      <div class="titolo" id="infoTitolo">tr#acque</div>
+      <div class="sottotitolo"><em>quando l'incontro diventa arte</em></div>
+      <p>Tre acque sono tre fasi della vita che ognuno di noi si può trovare ad attraversare.</p>
+      <p>Attraverso le parole usate nella poesia di Adriano, che racconta frammenti di vita vissuta, puoi scegliere quelle che ti risuonano e creare una poesia da condividere.</p>
+      <p><span class="hash">#threewaterpoetry</span></p>
+      <div class="credits">
+        <div class="etichetta">Credits</div>
+        <span class="voce">Built with Claude Opus</span>
+        <span class="voce">Artworks <em>home</em>, <em>Come una Libellula</em> e <em>Come un'Onda</em>: OpenAI DALL·E 2</span>
+        <span class="voce">Artwork <em>Connessioni</em>: @ian.hodgson</span>
+      </div>
+    </div>
+  </div>
+
+  <button id="tornaSoglia" type="button">← torna alla home</button>
+
+  <footer id="footer">
+    <a id="pebbleLink" href="pietre.html">
+      <span class="pietra">🪨</span>
+      <span class="etichetta">Pietre <span class="parentetica">(Poesie)</span> Donate</span>
+      <span class="conteggio" id="pebbleConteggio">·</span>
+    </a>
+    <div class="footerMeta">
+      <span class="social">
+        <a href="https://adrianofontanari.com" target="_blank" rel="noopener" title="adrianofontanari.com" aria-label="Sito web">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        </a>
+        <a href="https://www.instagram.com/adrianofontanari/" target="_blank" rel="noopener" title="Instagram" aria-label="Instagram">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
+        </a>
+      </span>
+      <span class="testo"><em>Copyright © 2026 — <span class="full">Adriano Fontanari</span><span class="short">A. Fontanari</span></em></span>
+    </div>
+    <div class="footerLegal">
+      <a href="privacy.html">Privacy</a>
+      <span aria-hidden="true">·</span>
+      <a href="cookie-policy.html">Cookie</a>
+      <span aria-hidden="true">·</span>
+      <a href="#" onclick="apriPreferenzeCookie(event)">Preferenze cookie</a>
+    </div>
+  </footer>
+
+
+  <div id="iniziamo">Iniziamo</div>
+  <div id="incipit">Mi sento…</div>
+  <div id="azione">con le parole di Adriano</div>
+
+  <a class="pannello" id="libellule" href="libellule.html">
+    <div class="sfondo"></div>
+    <div class="velo"></div>
+    <div class="testo">
+      <div class="occhiello">I</div>
+      <div class="titolo"><span class="come">Come</span>una<br>Libellula</div>
+      <div class="sotto">Le Libellule vivono per anni sott'acqua e solo dopo imparano a volare</div>
+    </div>
+  </a>
+
+  <a class="pannello" id="onde" href="onde.html">
+    <div class="sfondo"></div>
+    <div class="velo"></div>
+    <div class="testo">
+      <div class="occhiello">II</div>
+      <div class="titolo"><span class="come">Come</span>un'Onda</div>
+      <div class="sotto">tra #libellule e #connessioni</div>
+    </div>
+  </a>
+
+  <a class="pannello" id="mare" href="connessioni.html">
+    <div class="sfondo"></div>
+    <div class="velo"></div>
+    <div class="testo">
+      <div class="occhiello">III</div>
+      <div class="titolo"><span class="come">Come</span>Conness*</div>
+      <div class="sotto">ho visto la potenza del(l'a) mare</div>
+    </div>
+    <div class="anteprimaBlocco">
+      <span class="anteprima">Anteprima</span>
+      <span class="anteprima-nota">Connessioni è in fase di scrittura. Nuove parole verranno aggiunte prossimamente.</span>
+    </div>
+  </a>
+
+  <script src="pebble-api.js"></script>
+  <script>
+    const soglia = document.getElementById("soglia");
+    const iniziamo = document.getElementById("iniziamo");
+    const incipit = document.getElementById("incipit");
+    const azione = document.getElementById("azione");
+    const libellulePanel = document.getElementById("libellule");
+    const ondePanel = document.getElementById("onde");
+    const marePanel = document.getElementById("mare");
+
+    // guard contro click multipli + tracking dei timeout per poterli annullare
+    let transizioneInCorso = false;
+    let sogliaInRicarica = false;
+    let timeoutsTransizione = [];
+    let ricaricaTimer = null;
+    const queueTransizione = (fn, ms) => {
+      timeoutsTransizione.push(setTimeout(fn, ms));
+    };
+    const annullaTransizione = () => {
+      timeoutsTransizione.forEach(clearTimeout);
+      timeoutsTransizione = [];
+      transizioneInCorso = false;
+    };
+
+    soglia.addEventListener("click", () => {
+      // ignora click se sequenza in corso o soglia ancora in ricarica dopo home
+      if (transizioneInCorso || sogliaInRicarica || soglia.classList.contains("contenuto-via")) return;
+      transizioneInCorso = true;
+      // testo della soglia sparisce, ma sfondo e libellula RESTANO
+      soglia.classList.add("contenuto-via");
+      document.body.classList.add("in-rivelazione");
+      // 1. "Iniziamo" appare al centro (la libellula continua a volare dietro)
+      queueTransizione(() => iniziamo.classList.add("visibile"), 1200);
+      // 2. "Iniziamo" sparisce
+      queueTransizione(() => iniziamo.classList.remove("visibile"), 5000);
+      // 3. "Mi sento…" appare centrato (libellula ancora in volo dietro)
+      queueTransizione(() => incipit.classList.add("visibile"), 7000);
+      // 4. "Mi sento…" sale + sfondo soglia svanisce + libellule entra a TUTTO SCHERMO
+      //    + la libellula vola via verso l'alto con traiettoria random
+      queueTransizione(() => {
+        incipit.classList.add("alto");
+        soglia.classList.add("svanita");
+        document.body.classList.add("rivelato");
+        libellulePanel.classList.add("visibile");
+        libellulaVolaVia();
+      }, 10000);
+      // 5. azione "con le parole di Adriano"
+      queueTransizione(() => azione.classList.add("visibile"), 11800);
+      // — pausa: libellule resta full-screen per ~2 secondi —
+      // 6. onde si aggiunge: libellule si riduce lentamente a sinistra
+      queueTransizione(() => ondePanel.classList.add("visibile"), 14400);
+      // 7. mare si aggiunge a destra
+      queueTransizione(() => marePanel.classList.add("visibile"), 18500);
+      // 8. fine sequenza: sblocca click sui pannelli + transizioni a velocità "hover"
+      queueTransizione(() => {
+        document.body.classList.remove("in-rivelazione");
+        transizioneInCorso = false;
+      }, 22500);
+    });
+
+    // ── libellula della soglia: vola piano, si posa tra i versi ──
+    const libellula = soglia.querySelector(".libellula");
+    let libellulaTimer = null;
+    let libellulaAttiva = true;
+
+    function posizioneCasuale() {
+      const padX = 60, padY = 90;
+      return {
+        x: padX + Math.random() * (window.innerWidth - padX * 2),
+        y: padY + Math.random() * (window.innerHeight - padY * 2),
+      };
+    }
+
+    function posizioneSuVerso() {
+      const versi = soglia.querySelectorAll(".versi span");
+      if (!versi.length) return posizioneCasuale();
+      const v = versi[Math.floor(Math.random() * versi.length)];
+      const r = v.getBoundingClientRect();
+      const lato = Math.random() < 0.5 ? -1 : 1;
+      const offX = lato * (r.width / 2 + 18 + Math.random() * 22);
+      const offY = (Math.random() - 0.5) * 14;
+      return { x: r.left + r.width / 2 + offX, y: r.top + r.height / 2 + offY };
+    }
+
+    function spostaLibellula(target, { posata = false } = {}) {
+      if (!libellulaAttiva) return;
+      const dx = target.x - libellula._x;
+      const dy = target.y - libellula._y;
+      const angolo = Math.atan2(dy, dx) * 180 / Math.PI + 90;
+      const inclina = Math.max(-22, Math.min(22, (angolo > 180 ? angolo - 360 : angolo) * 0.18));
+      libellula._x = target.x;
+      libellula._y = target.y;
+      libellula.classList.toggle("posata", posata);
+      libellula.style.transform =
+        `translate3d(${target.x - 19}px, ${target.y - 19}px, 0) rotate(${inclina}deg)`;
+    }
+
+    function cicloLibellula() {
+      if (!libellulaAttiva) return;
+      const siPosa = Math.random() < 0.55;
+      const target = siPosa ? posizioneSuVerso() : posizioneCasuale();
+      spostaLibellula(target, { posata: siPosa });
+      const attesa = siPosa ? 3800 + Math.random() * 2200 : 5200 + Math.random() * 1800;
+      libellulaTimer = setTimeout(cicloLibellula, attesa);
+    }
+
+    function fermaLibellula() {
+      libellulaAttiva = false;
+      if (libellulaTimer) clearTimeout(libellulaTimer);
+      libellula.classList.remove("visibile");
+    }
+
+    // vola via verso l'alto con traiettoria random (diversa ogni volta)
+    function libellulaVolaVia() {
+      libellulaAttiva = false;
+      if (libellulaTimer) clearTimeout(libellulaTimer);
+      libellula.classList.remove("posata");
+      const exitX = 80 + Math.random() * (window.innerWidth - 160);
+      const exitY = -200;
+      const dx = exitX - libellula._x;
+      const dy = exitY - libellula._y;
+      const angolo = Math.atan2(dy, dx) * 180 / Math.PI + 90;
+      const inclina = Math.max(-32, Math.min(32, (angolo > 180 ? angolo - 360 : angolo) * 0.28));
+      // override della transizione per il volo di uscita
+      libellula.style.transitionDuration = "2.6s, 1.6s";
+      libellula.style.transitionTimingFunction = "cubic-bezier(.4,0,.2,1), ease";
+      libellula._x = exitX;
+      libellula._y = exitY;
+      libellula.style.transform =
+        `translate3d(${exitX - 19}px, ${exitY - 19}px, 0) rotate(${inclina}deg)`;
+    }
+
+    // avvia (o ri-avvia) il volo iniziale della libellula sulla soglia
+    function avviaLibellula() {
+      libellulaAttiva = true;
+      libellula.classList.remove("posata");
+      libellula.style.transitionDuration = "";
+      libellula.style.transitionTimingFunction = "";
+      const start = posizioneCasuale();
+      libellula._x = start.x;
+      libellula._y = start.y;
+      libellula.style.transform =
+        `translate3d(${start.x - 19}px, ${start.y - 19}px, 0)`;
+      setTimeout(() => {
+        if (!libellulaAttiva) return;
+        libellula.classList.add("visibile");
+        cicloLibellula();
+      }, 1800);
+    }
+
+    // replay delle animazioni del testo soglia (tesi, invito, versi, entra)
+    function replayAnimazioniSoglia() {
+      const els = soglia.querySelectorAll(".tesi, .invito, .versi span, .entra");
+      els.forEach(el => {
+        el.style.animation = "none";
+        // forza reflow
+        void el.offsetHeight;
+        el.style.animation = "";
+      });
+    }
+
+    // se l'utente arriva da una sotto-pagina con ?skip=1, salta la soglia
+    // e va dritto allo stato rivelato — istantaneo, niente fade-out della
+    // soglia né fade-in dei pannelli ("scegli un'altra acqua")
+    const skipSoglia = new URLSearchParams(location.search).get("skip") === "1";
+    if (skipSoglia) {
+      // arrivo da sotto-pagina: soglia svanita istantanea; i 3 pannelli
+      // e i testi "Mi sento" / "le parole di Adriano" fanno una
+      // dissolvenza in entrata, distinta dalla sequenza cinematica
+      // del primo caricamento.
+      document.body.classList.add("skip", "skip-arriving");
+      soglia.classList.add("svanita", "contenuto-via");
+      document.body.classList.add("rivelato");
+      // pannelli: visibile (per occupare lo spazio: flex 1) + fadein
+      // (opacity forzata a 0). Rimuoveremo fadein dopo per innescare
+      // la dissolvenza opacity 0→1.
+      libellulePanel.classList.add("visibile", "fadein");
+      ondePanel.classList.add("visibile", "fadein");
+      marePanel.classList.add("visibile", "fadein");
+      // #incipit parte in posizione finale (alto) ma INVISIBILE:
+      // farà la sua dissolvenza autonoma poco dopo. Stessa cosa per #azione.
+      incipit.classList.add("alto");
+      // ferma il volo della libellula della soglia (non serve)
+      libellulaAttiva = false;
+      // pulisci l'URL così se l'utente ricarica torna alla soglia piena
+      history.replaceState(null, "", location.pathname);
+      // dopo che il browser ha applicato lo stato finale, riabilita le
+      // transizioni e orchestra la sequenza di fade-in: prima i pannelli
+      // (cascata leggera), poi "Mi sento", poi "le parole di Adriano"
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          document.body.classList.remove("skip");
+          requestAnimationFrame(() => {
+            // cascata pannelli (libellule → onde → mare)
+            setTimeout(() => libellulePanel.classList.remove("fadein"), 0);
+            setTimeout(() => ondePanel.classList.remove("fadein"), 150);
+            setTimeout(() => marePanel.classList.remove("fadein"), 300);
+            // testi (transizione 1.2s grazie all'override body.skip-arriving)
+            setTimeout(() => incipit.classList.add("visibile"), 600);
+            setTimeout(() => azione.classList.add("visibile"), 1000);
+            // a fade completato, rimuovo skip-arriving così future
+            // transizioni (es. "torna alla soglia") tornano normali
+            setTimeout(() => document.body.classList.remove("skip-arriving"), 2700);
+          });
+        });
+      });
+    } else {
+      // ingresso iniziale: blocca click finché soglia e libellula non sono caricate
+      sogliaInRicarica = true;
+      soglia.classList.add("in-ricarica");
+      avviaLibellula();
+      ricaricaTimer = setTimeout(() => {
+        sogliaInRicarica = false;
+        soglia.classList.remove("in-ricarica");
+      }, 4800);
+    }
+
+    // ── transizione DIREZIONALE all'uscita verso componi/connessioni ──
+    // Al click freezo tutti i pannelli in position:fixed alle loro posizioni
+    // attuali, poi il scelto cresce con ancoraggio in base alla sua posizione:
+    //   - 1° pannello (libellule): ancorato a sinistra → cresce verso destra
+    //   - 2° pannello (onde):      ancorato a sinistra ma anima anche left → cresce in entrambe
+    //   - 3° pannello (mare):      ancorato a destra → cresce verso sinistra
+    // Gli altri pannelli restano alle loro posizioni e vengono coperti.
+    const panels = [libellulePanel, ondePanel, marePanel];
+    panels.forEach(p => {
+      p.addEventListener("click", (e) => {
+        if (!document.body.classList.contains("rivelato")) return;
+        if (document.body.classList.contains("uscita")) return;
+        const dest = p.getAttribute("href");
+        if (!dest) return;
+        e.preventDefault();
+
+        const vw = window.innerWidth;
+        const rects = panels.map(panel => panel.getBoundingClientRect());
+
+        // freeze: porto tutti in position:fixed alle loro coordinate attuali
+        panels.forEach((panel, i) => {
+          const r = rects[i];
+          panel.style.position = "fixed";
+          panel.style.top = r.top + "px";
+          panel.style.height = r.height + "px";
+          panel.style.width = r.width + "px";
+          panel.style.flex = "none";
+          panel.style.margin = "0";
+          if (i === panels.length - 1) {
+            // ultimo pannello: ancorato a destra
+            panel.style.right = (vw - r.right) + "px";
+            panel.style.left = "auto";
+          } else {
+            panel.style.left = r.left + "px";
+            panel.style.right = "auto";
+          }
+        });
+
+        // reflow forzato perché le proprietà appena settate diventino
+        // il punto di partenza dell'animazione
+        void p.offsetHeight;
+
+        p.classList.add("scelto");
+        document.body.classList.add("uscita");
+        p.style.zIndex = "100";
+        p.style.transition =
+          "left 1s cubic-bezier(.16,1,.3,1), right 1s cubic-bezier(.16,1,.3,1), " +
+          "width 1s cubic-bezier(.16,1,.3,1), top 1s cubic-bezier(.16,1,.3,1), " +
+          "height 1s cubic-bezier(.16,1,.3,1)";
+
+        const pIdx = panels.indexOf(p);
+        requestAnimationFrame(() => {
+          p.style.top = "0";
+          p.style.height = "100vh";
+          p.style.width = "100vw";
+          if (pIdx === panels.length - 1) {
+            // mare: cresce verso sinistra (right resta 0)
+            p.style.right = "0";
+          } else {
+            // libellule (cresce a destra) o onde (left va a 0 → cresce a sinistra)
+            p.style.left = "0";
+          }
+        });
+
+        setTimeout(() => { window.location.href = dest; }, 950);
+      });
+    });
+
+    // fade-out smooth quando si naviga verso pietre.html
+    const pebbleLink = document.getElementById("pebbleLink");
+    if (pebbleLink) {
+      pebbleLink.addEventListener("click", (e) => {
+        if (document.body.classList.contains("uscita-pebble")) return;
+        e.preventDefault();
+        const dest = pebbleLink.getAttribute("href");
+        document.body.classList.add("uscita-pebble");
+        setTimeout(() => { window.location.href = dest; }, 1550);
+      });
+    }
+
+    // popup info "cosa è tre acque"
+    const infoBtn = document.getElementById("infoBtn");
+    const infoOverlay = document.getElementById("infoOverlay");
+    const infoChiudi = infoOverlay.querySelector(".chiudi");
+    const apriInfo = () => infoOverlay.classList.add("aperto");
+    const chiudiInfo = () => infoOverlay.classList.remove("aperto");
+    infoBtn.addEventListener("click", (e) => { e.stopPropagation(); apriInfo(); });
+    infoChiudi.addEventListener("click", chiudiInfo);
+    infoOverlay.addEventListener("click", (e) => {
+      if (e.target === infoOverlay) chiudiInfo();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") chiudiInfo();
+    });
+
+    // torna alla soglia di apertura — replay completo
+    document.getElementById("tornaSoglia").addEventListener("click", () => {
+      // annulla eventuali timeout pendenti della transizione precedente
+      annullaTransizione();
+      document.body.classList.remove("rivelato", "in-rivelazione");
+      incipit.classList.remove("visibile", "alto");
+      azione.classList.remove("visibile");
+      iniziamo.classList.remove("visibile");
+      libellulePanel.classList.remove("visibile");
+      ondePanel.classList.remove("visibile");
+      marePanel.classList.remove("visibile");
+      soglia.classList.remove("svanita", "contenuto-via");
+      // blocca click sulla soglia finché non si è ricaricata del tutto
+      sogliaInRicarica = true;
+      soglia.classList.add("in-ricarica");
+      if (ricaricaTimer) clearTimeout(ricaricaTimer);
+      // replay: testo della soglia ri-emerge + libellula riparte dal nulla
+      replayAnimazioniSoglia();
+      avviaLibellula();
+      // animazione "emergi" più lunga = .entra ha delay 3.0s + durata 1.4s
+      // libellula appare a 1.8s. Sblocco a ~4.8s per essere sicuri.
+      ricaricaTimer = setTimeout(() => {
+        sogliaInRicarica = false;
+        soglia.classList.remove("in-ricarica");
+      }, 4800);
+    });
+
+    // Pietre Donate — count letto da pebble-api.js (counter API pubblico, fallback locale)
+    (async function loadPebbleCount() {
+      const targets = ["pebbleConteggio", "sogliaConteggio"]
+        .map(id => document.getElementById(id))
+        .filter(Boolean);
+      if (!targets.length || typeof PEBBLE_API === "undefined") return;
+      let testo = "· 0";
+      try {
+        const n = await PEBBLE_API.fetchCount();
+        testo = "· " + (Number.isFinite(n) ? n : 0);
+      } catch (e) {}
+      targets.forEach(el => { el.textContent = testo; });
+    })();
+  </script>
+
+  <style>
+  /* Landscape su mobile: il layout fisso a tutto schermo non regge l'orizzontale.
+     Non potendo bloccare l'orientamento via web, copriamo con un invito a ruotare. */
+  #ruotaSchermo { display: none; }
+  @keyframes tw3RuotaHint { 0%,100%{transform:rotate(0)} 50%{transform:rotate(-88deg)} }
+  @media (orientation: landscape) and (max-height: 540px) and (pointer: coarse) {
+    #ruotaSchermo {
+      display: flex; position: fixed; inset: 0; z-index: 99999;
+      flex-direction: column; align-items: center; justify-content: center;
+      gap: 1em; text-align: center; padding: 7vw;
+      background: #03091a; color: rgba(243,240,234,.92);
+      font-family: -apple-system, system-ui, sans-serif;
+    }
+    #ruotaSchermo .tw3RuotaIcona { font-size: 46px; line-height: 1; animation: tw3RuotaHint 2.6s ease-in-out infinite; }
+    #ruotaSchermo p { margin: 0; font-size: 17px; letter-spacing: .03em; }
+    #ruotaSchermo span { font-size: 11px; opacity: .55; letter-spacing: .18em; text-transform: uppercase; }
+  }
+  </style>
+  <div id="ruotaSchermo" aria-hidden="true">
+    <div class="tw3RuotaIcona">📱</div>
+    <p>Ruota il telefono in verticale</p>
+    <span>tr#acque si compone in portrait</span>
+  </div>
+</body>
+</html>

@@ -1,0 +1,2063 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>tr#acque · come una libellula</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kode+Mono:wght@400..700&display=swap" rel="stylesheet">
+
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('consent', 'default', {
+    'ad_storage':'denied','ad_user_data':'denied','ad_personalization':'denied',
+    'analytics_storage':'denied','functionality_storage':'granted',
+    'personalization_storage':'denied','security_storage':'granted','wait_for_update':500
+  });
+</script>
+<!-- Google Analytics 4 — caricato SOLO dopo il consenso "analytics" (gestito da CookieConsent) -->
+<script type="text/plain" data-category="analytics" src="https://www.googletagmanager.com/gtag/js?id=G-WERJ21EM29"></script>
+<script type="text/plain" data-category="analytics">
+  gtag('js', new Date());
+  gtag('config', 'G-WERJ21EM29');
+</script>
+
+<!-- Cookie consent: vanilla-cookieconsent (open source, MIT — gratis, nessun account) -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/vanilla-cookieconsent@3.1.0/dist/cookieconsent.css">
+<link rel="stylesheet" href="cookie-consent.css">
+<script defer src="https://cdn.jsdelivr.net/npm/vanilla-cookieconsent@3.1.0/dist/cookieconsent.umd.js"></script>
+<script defer src="cookie-consent.js"></script>
+
+<style>
+  :root {
+    --bg-top: #2a1e10;
+    --bg-mid: #1a1208;
+    --bg-deep: #0a0703;
+    --ink: #f4eed8;
+    --dim: #756c5a;
+    --dim2: #b7a989;
+    --accent: #c9a25f;
+    --foglio-bg: rgba(244, 238, 216, 0.06);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    color: var(--ink);
+    font-family: Verdana, Geneva, Tahoma, sans-serif;
+    overflow: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* sfondo: immagine + velo continuo che scurisce dal mare fino al footer.
+     Sta sull'HTML, non sul body: così durante il fade-out verso la home
+     ("tr#acque" / "scegli un'altra acqua") svanisce solo il CONTENUTO e lo
+     sfondo di Connessioni resta — niente flash nero, continuità fino alla
+     home (il pannello Mare usa la stessa immagine). */
+  html {
+    background-color: #1a0a05;
+    background-image:
+      linear-gradient(180deg,
+        rgba(10,7,3,.55) 0%,
+        rgba(10,7,3,.2) 12%,
+        rgba(10,7,3,0) 25%,
+        rgba(10,7,3,0) 50%,
+        rgba(10,7,3,.15) 56%,
+        rgba(10,7,3,.4) 65%,
+        rgba(10,7,3,.65) 75%,
+        rgba(10,7,3,.85) 87%,
+        rgba(10,7,3,.95) 100%),
+      url("libellule.png");
+    background-size: cover, cover;
+    background-position: center, center;
+    background-repeat: no-repeat, no-repeat;
+    background-attachment: fixed, fixed;
+  }
+  /* fade-in di arrivo + fade-out in uscita: agisce solo sul contenuto,
+     lo sfondo (sull'html) non svanisce mai. */
+  body {
+    opacity: 0;
+    transition: opacity .9s cubic-bezier(.4,0,.2,1);
+  }
+  body.pronto { opacity: 1; }
+  body.uscita { opacity: 0; transition: opacity 1.8s cubic-bezier(.4,0,.2,1); }
+
+  /* wordmark */
+  #wordmark {
+    position: fixed; top: 2.4vh; left: 50%; transform: translateX(-50%);
+    z-index: 60; text-align: center;
+    color: var(--ink); text-decoration: none;
+    font-family: "Kode Mono", ui-monospace, monospace;
+    text-shadow: 0 2px 24px rgba(0,0,0,.7);
+  }
+  #wordmark .nome {
+    font-size: clamp(18px, 2.4vw, 28px); letter-spacing: .04em;
+  }
+  #wordmark .nome .cancelletto { color: #c9a583; padding: 0 .04em; }
+
+  #ritorna {
+    position: fixed; top: 2.6vh; left: 3vw; z-index: 60;
+    font-family: -apple-system, system-ui, sans-serif;
+    font-size: 11px; letter-spacing: .18em; text-transform: uppercase;
+    color: rgba(243,240,234,.6); text-decoration: none;
+    padding: .6em .9em;
+  }
+  #ritorna:hover { color: var(--accent); }
+
+  /* incipit fisso: tre righe gerarchiche */
+  #incipitFisso {
+    position: fixed; top: 7vh; left: 0; right: 0;
+    text-align: center; z-index: 50;
+    pointer-events: none;
+    text-shadow: 0 2px 24px rgba(0,0,0,.85);
+    padding: 0 4vw;
+  }
+  /* stato sezione in cima all'intestazione — badge "Anteprima" + microcopy,
+     coerente col pannello Conness* nell'hub. È qui, e non sul label, perché
+     in cima c'è larghezza piena e nessun riquadro che lo copre. */
+  #incipitFisso .statoSezione {
+    display: flex; flex-direction: column; align-items: center; gap: .4em;
+    margin-bottom: .7em;
+  }
+  #incipitFisso .badgeAnteprima {
+    display: inline-flex; align-items: baseline;
+    font-family: -apple-system, system-ui, sans-serif;
+    font-size: clamp(9px, 1vw, 11px); font-weight: 600;
+    letter-spacing: .14em; text-transform: uppercase;
+    color: #c9a583;
+    border: 1px solid rgba(201,165,131,.5);
+    border-radius: 999px; padding: .4em .9em;
+    background: rgba(201,165,131,.1);
+    backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+  }
+  #incipitFisso .notaAnteprima {
+    font-family: -apple-system, system-ui, sans-serif;
+    font-size: clamp(10px, 1.1vw, 12px);
+    font-style: italic; letter-spacing: .02em;
+    color: rgba(243,240,234,.5);
+    max-width: 40ch; line-height: 1.4;
+  }
+  #incipitFisso .miSento {
+    /* stesso font del "Mi sento" in index.html (Kode Mono) per coerenza */
+    font-family: "Kode Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: clamp(22px, 3vw, 36px);
+    color: var(--ink);
+    letter-spacing: .04em;
+    line-height: 1.1;
+    margin-bottom: .35em;
+    font-weight: 400;
+  }
+  #incipitFisso .acqua {
+    font-family: "Kode Mono", ui-monospace, monospace;
+    font-size: clamp(16px, 2vw, 22px);
+    color: #c9a583;
+    letter-spacing: .04em;
+    line-height: 1.2;
+    margin-bottom: .55em;
+  }
+  #incipitFisso .tagRiga {
+    font-family: "Kode Mono", ui-monospace, monospace;
+    font-size: clamp(11px, 1.2vw, 13px);
+    letter-spacing: .1em;
+    color: rgba(243,240,234,.6);
+  }
+  #incipitFisso .tagRiga .cancelletto { color: #c9a583; }
+
+  /* il FOGLIO — sticky in alto, semi-trasparente, fit-to-content dinamico */
+  #foglio {
+    position: fixed; top: 34vh; left: 50%; transform: translateX(-50%);
+    z-index: 40;
+    width: min(88vw, 760px);
+    min-height: 13vh; max-height: 13vh; overflow-y: auto;
+    padding: 2vh 4vw;
+    background: var(--foglio-bg);
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    border: 1px solid rgba(74,134,196,.22);
+    border-radius: 14px;
+    font-family: "Kode Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: clamp(20px, 3vw, 34px);
+    line-height: 1.55;
+    color: var(--ink);
+    text-align: center;
+    cursor: default;
+    transition: max-height .35s ease, font-size .25s ease, border-color .4s;
+  }
+  #foglio.pieno { border-color: rgba(74,134,196,.35); }
+
+  /* verso = una riga sola, niente wrap automatico (coerente con la composizione
+     e con la card finale): se non ci sta, è il font che si stringe. */
+  #foglio .verso {
+    display: block;
+    min-height: 1.2em;
+    white-space: nowrap;
+  }
+
+  /* max-height in base al numero di versi (cresce verso il basso) */
+  #foglio[data-versi="1"] { max-height: 13vh; }
+  #foglio[data-versi="2"] { max-height: 16vh; }
+  #foglio[data-versi="3"] { max-height: 19vh; }
+  #foglio[data-versi="4"] { max-height: 22vh; }
+  #foglio[data-versi="5"] { max-height: 24vh; }
+  #foglio[data-versi="6"] { max-height: 26vh; }
+  #foglio[data-versi="7"] { max-height: 28vh; }
+
+  /* auto-shrink del font in base alla riga più lunga — stesso meccanismo della composizione */
+  #foglio[data-charmax="1"] { font-size: clamp(17px, 2.3vw, 28px); }
+  #foglio[data-charmax="2"] { font-size: clamp(14px, 1.9vw, 22px); }
+  #foglio[data-charmax="3"] { font-size: clamp(12px, 1.6vw, 18px); }
+  #foglio .vuoto {
+    font-family: -apple-system, system-ui, sans-serif;
+    font-size: clamp(12px, 1.4vw, 15px);
+    letter-spacing: .14em; text-transform: uppercase;
+    color: rgba(236,232,224,.82);
+    font-style: normal;
+    line-height: 2;
+    font-weight: 500;
+  }
+  #foglio .parola {
+    display: inline-block;
+    margin: 0 .25em;
+    cursor: pointer;
+    transition: opacity .25s, transform .25s;
+    color: var(--ink);
+  }
+  #foglio .parola:hover { opacity: .4; transform: translateY(2px); }
+  #foglio .parola.entrata { animation: fogliEntra .4s ease forwards; }
+  @keyframes fogliEntra {
+    from { opacity: 0; transform: translateY(-12px) scale(.92); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  /* label "le parole di adriano:" — linea a tutto schermo SOPRA,
+     testo in corsivo subito sotto, allineato a sinistra.
+     Etichetta corta e condivisa con le altre sezioni: lo stato WIP
+     è comunicato in cima (badge), non qui, per non finire sotto il foglio. */
+  #labelParole {
+    position: fixed;
+    top: 49vh; left: 0; right: 0;
+    z-index: 35;
+    padding: .5em 6vw 0;
+    border-top: 1px solid rgba(243, 240, 234, .18);
+    font-family: "Kode Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-style: italic;
+    font-size: clamp(13px, 1.4vw, 16px);
+    letter-spacing: .04em;
+    color: rgba(243, 240, 234, .7);
+    text-align: left;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  /* IL MARE — area parole, ben separata dal foglio e dalla barra funzionali */
+  #mare {
+    position: fixed;
+    top: 53.5vh; bottom: 31vh;
+    left: 0; right: 0;
+    z-index: 10;
+    pointer-events: none;
+  }
+
+  /* parole nel mare: "pietre piatte" semitrasparenti per garantire la
+     leggibilità sopra qualunque sfondo. Sans-serif (Verdana, come body) per
+     contrasto con Kode Mono del foglio — gerarchia visiva chiara. */
+  .parolaMare {
+    position: absolute;
+    pointer-events: auto;
+    cursor: pointer;
+    font-family: Verdana, Geneva, Tahoma, sans-serif;
+    font-size: clamp(15px, 1.6vw, 19px);
+    font-weight: 400;
+    color: rgba(248, 244, 233, .98);
+    text-shadow: 0 1px 2px rgba(0,0,0,.55);
+    padding: .35em .7em;
+    background: rgba(10, 12, 22, .55);
+    border: 1px solid rgba(243, 240, 234, .07);
+    border-radius: 7px;
+    backdrop-filter: blur(8px) saturate(1.05);
+    -webkit-backdrop-filter: blur(8px) saturate(1.05);
+    box-shadow: 0 2px 12px rgba(0,0,0,.25);
+    white-space: nowrap;
+    user-select: none;
+    transition: opacity .35s, color .2s, background .25s, border-color .25s, transform .25s;
+    will-change: transform;
+    letter-spacing: .015em;
+  }
+  .parolaMare:hover {
+    color: #f4e4cc;
+    background: rgba(201, 165, 131, .35);
+    border-color: rgba(201, 165, 131, .6);
+    transform: translateY(-1px);
+  }
+  .parolaMare.dissolve {
+    opacity: 0;
+    transform: translateY(-20px) scale(.85);
+    pointer-events: none;
+  }
+  .parolaMare.entra {
+    animation: emergeFromDeep 1s cubic-bezier(.16,1,.3,1) forwards;
+  }
+  @keyframes emergeFromDeep {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* FUNZIONALI — barra sticky, discreta, sempre visibile */
+  #funzionali {
+    position: fixed; left: 0; right: 0; bottom: 11vh;
+    z-index: 30;
+    padding: 1.4vh 4vw;
+    background: transparent;
+    text-align: center;
+    pointer-events: none;
+  }
+  #funzionali .righe {
+    display: flex; flex-wrap: wrap; gap: .3em .9em;
+    justify-content: center; align-items: center;
+    max-width: 920px; margin: 0 auto;
+  }
+  #funzionali .parolaF {
+    pointer-events: auto;
+    cursor: pointer;
+    font-family: "Kode Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: clamp(13px, 1.4vw, 15px);
+    color: rgba(172, 166, 154, .58);
+    padding: .35em .6em;
+    transition: color .2s, transform .2s;
+    user-select: none;
+    letter-spacing: .02em;
+  }
+  #funzionali .parolaF:hover {
+    color: var(--accent);
+    transform: translateY(-1px);
+  }
+  /* segni di punteggiatura nella barra in fondo */
+  .segniBar {
+    display: inline-flex; gap: .15em;
+    align-items: center;
+    padding: .3em .7em;
+    background: rgba(74,134,196,.12);
+    border: 1px solid rgba(74,134,196,.32);
+    border-radius: 999px;
+  }
+  .segniBar .segno {
+    cursor: pointer;
+    font-family: "Kode Mono", ui-monospace, monospace;
+    color: var(--accent); font-weight: 700;
+    font-size: 15px; line-height: 1;
+    min-width: 1.4em; text-align: center;
+    padding: .35em .3em; border-radius: 6px;
+    user-select: none;
+    transition: background .2s, color .2s, transform .2s;
+  }
+  .segniBar .segno:hover {
+    background: var(--accent); color: var(--bg-deep);
+    transform: translateY(-1px);
+  }
+  #funzionali .divisore {
+    color: rgba(172,166,154,.18);
+    pointer-events: none;
+  }
+
+  /* BOTTONE esporta — pill PIENO galleggiante sopra al foglio */
+  #esporta {
+    position: fixed;
+    top: 29vh; left: 50%; transform: translateX(-50%);
+    z-index: 50;
+    font-family: -apple-system, system-ui, sans-serif;
+    font-size: 13px; letter-spacing: .16em; text-transform: uppercase;
+    font-weight: 700;
+    padding: .85em 1.8em; border-radius: 999px;
+    background: var(--accent);
+    border: 1px solid var(--accent);
+    color: #ffffff;
+    cursor: pointer;
+    box-shadow: 0 6px 22px rgba(74,134,196,.45), 0 0 0 4px rgba(74,134,196,.10);
+    opacity: 0; pointer-events: none;
+    transition: opacity .35s ease, transform .25s ease, background .25s, color .25s, box-shadow .25s, border-color .25s;
+  }
+  #esporta.visibile {
+    opacity: 1; pointer-events: auto;
+  }
+  #esporta:hover {
+    background: #c9a583;             /* hover: sabbia / accent caldo della soglia */
+    border-color: #c9a583;
+    color: #03091a;
+    box-shadow: 0 8px 26px rgba(201,165,131,.5), 0 0 0 4px rgba(201,165,131,.15);
+    transform: translateX(-50%) translateY(-2px);
+  }
+  #esporta:disabled { cursor: not-allowed; opacity: .4; }
+
+  /* BOTTONI in basso */
+  #azioni {
+    position: fixed; left: 0; right: 0; bottom: 0;
+    z-index: 35;
+    padding: 1.6vh 4vw calc(1.6vh + env(safe-area-inset-bottom));
+    background: rgba(3,9,26,.96);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border-top: 1px solid rgba(74,134,196,.12);
+    display: flex; flex-direction: column; align-items: center; gap: 1vh;
+  }
+  #azioni .azioniRow {
+    display: flex; gap: .8em; justify-content: center; flex-wrap: wrap;
+    align-items: center; width: 100%;
+  }
+  #azioni .azioniFoot {
+    display: flex; flex-direction: column-reverse; align-items: center; justify-content: center;
+    gap: 1em; padding-top: .6vh;
+    border-top: 1px solid rgba(74,134,196,.08); width: 100%;
+    font-family: -apple-system, system-ui, sans-serif;
+    font-size: 11px; letter-spacing: .04em;
+    color: rgba(243,240,234,.45);
+  }
+  #azioni .azioniFoot .tw3Testo { font-style: italic; }
+  #azioni .azioniFoot .tw3Social { display: inline-flex; gap: .45em; align-items: center; }
+  #azioni .azioniFoot .tw3Social a {
+    width: 24px; height: 24px; border-radius: 50%;
+    background: rgba(243,240,234,.06);
+    border: 1px solid rgba(243,240,234,.12);
+    color: rgba(243,240,234,.6);
+    display: inline-flex; align-items: center; justify-content: center;
+    transition: background .3s, color .3s, border-color .3s;
+  }
+  #azioni .azioniFoot .tw3Social a:hover {
+    color: #c9a583;
+    background: rgba(201,165,131,.12);
+    border-color: rgba(201,165,131,.4);
+  }
+  #azioni .azioniFoot .tw3Social svg { display: block; }
+
+  /* input parola custom — pillola galleggiante sopra la barra azioni */
+  #parolaCustom {
+    position: fixed; left: 50%; transform: translateX(-50%);
+    bottom: calc(14vh + env(safe-area-inset-bottom));
+    z-index: 36;
+    background: rgba(3,9,26,.96);
+    border: 1px solid var(--accent);
+    border-radius: 999px;
+    padding: .55em 1em;
+    display: none;
+    align-items: center;
+    gap: .7em;
+    box-shadow: 0 6px 22px rgba(74,134,196,.35), 0 0 0 4px rgba(74,134,196,.08);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  }
+  #parolaCustom.aperto { display: inline-flex; }
+  #parolaCustom input {
+    background: transparent; border: none; outline: none;
+    color: var(--ink);
+    font-family: "Kode Mono", ui-monospace, monospace;
+    font-size: 18px; line-height: 1; letter-spacing: .02em;
+    min-width: 9em; max-width: 14em;
+    padding: .2em 0;
+    text-align: center;
+  }
+  #parolaCustom input::placeholder {
+    color: rgba(236,232,224,.32); font-style: italic;
+    font-family: -apple-system, system-ui, sans-serif;
+    font-size: 14px; letter-spacing: .04em;
+  }
+  #parolaCustom .conferma {
+    background: var(--accent); color: var(--bg-deep);
+    border: none; border-radius: 50%;
+    width: 28px; height: 28px;
+    cursor: pointer; font-size: 14px; font-weight: 700;
+    display: inline-flex; align-items: center; justify-content: center;
+    transition: background .2s;
+  }
+  #parolaCustom .conferma:hover { background: #c9a583; color: var(--bg-deep); }
+  #parolaCustom .annulla {
+    background: none; border: none;
+    color: rgba(172,166,154,.7);
+    cursor: pointer; font-size: 18px; line-height: 1;
+    padding: 0 .2em;
+  }
+  #parolaCustom .annulla:hover { color: var(--ink); }
+
+  /* scelta palette colori della card */
+  #paletteScelta {
+    display: flex; gap: .55em; flex-wrap: wrap;
+    justify-content: center;
+    width: min(90vw, 420px);
+    font-family: -apple-system, system-ui, sans-serif;
+  }
+  #paletteScelta .palOpt {
+    cursor: pointer;
+    background: rgba(255,255,255,.04);
+    border: 1px solid rgba(172,166,154,.2);
+    color: var(--dim2);
+    padding: .55em 1em;
+    border-radius: 999px;
+    font-family: inherit; font-size: 11px;
+    letter-spacing: .18em; text-transform: uppercase;
+    transition: all .2s;
+    display: inline-flex; align-items: center; gap: .55em;
+  }
+  #paletteScelta .palOpt::before {
+    content: ""; width: 13px; height: 13px;
+    border-radius: 50%; display: inline-block;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.08);
+  }
+  #paletteScelta .palOpt[data-pal="carta"]::before {
+    background: linear-gradient(135deg, #f4efe4 0%, #2e5f96 100%);
+    box-shadow: inset 0 0 0 1px rgba(0,0,0,.15);
+  }
+  #paletteScelta .palOpt[data-pal="mare"]::before {
+    background: linear-gradient(135deg, #0d2742 0%, #6fb2dd 100%);
+  }
+  #paletteScelta .palOpt[data-pal="notte"]::before {
+    background: linear-gradient(135deg, #100e0b 0%, #c9a25f 100%);
+  }
+  #paletteScelta .palOpt:hover {
+    border-color: var(--accent); color: var(--ink);
+  }
+  #paletteScelta .palOpt.attiva {
+    border-color: var(--accent); color: var(--accent);
+    background: rgba(74,134,196,.1);
+  }
+
+  /* messaggio limite (versi / caratteri) — fisso sotto al foglio, rosso */
+  #erroreLimite {
+    position: fixed;
+    top: 49vh; left: 50%; transform: translateX(-50%) translateY(-4px);
+    z-index: 45;
+    font-family: -apple-system, system-ui, sans-serif;
+    font-size: 13px;
+    color: #f08d8d;
+    background: rgba(120,40,40,.45);
+    border: 1px solid rgba(240,141,141,.4);
+    border-radius: 999px;
+    padding: .55em 1.1em;
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    letter-spacing: .02em;
+    max-width: 86vw; text-align: center;
+    opacity: 0; pointer-events: none;
+    transition: opacity .25s ease, transform .25s ease;
+  }
+  #erroreLimite.visibile { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* visivo "disabilitato" per i bottoni del flusso */
+  #azioni button.disabilitato { opacity: .35; cursor: not-allowed; }
+  #azioni button.disabilitato:hover { border-color: rgba(74,134,196,.35); color: var(--ink); }
+  #azioni button {
+    font-family: -apple-system, system-ui, sans-serif;
+    font-size: 13px; letter-spacing: .04em;
+    padding: .85em 1.4em; border-radius: 999px;
+    cursor: pointer; border: 1px solid rgba(74,134,196,.35);
+    background: transparent; color: var(--ink);
+    transition: all .25s;
+    display: inline-flex; align-items: center; gap: .5em;
+  }
+  #azioni button:hover { border-color: var(--accent); color: var(--accent); }
+  #azioni button.primario {
+    border-color: var(--accent); color: var(--accent); font-weight: 600;
+  }
+  #azioni button.primario:hover { background: var(--accent); color: var(--bg-deep); }
+  #azioni button:disabled { opacity: .35; cursor: not-allowed; }
+  #azioni .secondario {
+    font-size: 12px; letter-spacing: .08em; text-transform: uppercase;
+    color: var(--dim2); border-color: rgba(172,166,154,.2);
+  }
+  #azioni .azzera {
+    border: none; color: rgba(172,166,154,.55);
+    font-size: 11px; letter-spacing: .14em; text-transform: uppercase;
+  }
+  #azioni .azzera:hover { color: var(--ink); background: transparent; }
+
+  /* MODALE (riusato dalla composizione) */
+  #modale {
+    position: fixed; inset: 0; z-index: 100;
+    background: rgba(0,0,0,.88);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    display: flex; flex-direction: column; align-items: center;
+    padding: 5vh 4vw 4vh; gap: 1.8vh; overflow-y: auto;
+  }
+  #modale[hidden] { display: none; }
+  #modale h3 {
+    font-family: -apple-system, system-ui, sans-serif;
+    font-size: clamp(16px, 2vw, 20px); font-weight: 500;
+    color: var(--accent); letter-spacing: .02em; text-align: center;
+  }
+  #card {
+    max-width: min(82vw, 380px);
+    max-height: 50vh;
+    border: 1px solid rgba(74,134,196,.2);
+    box-shadow: 0 20px 60px rgba(0,0,0,.6);
+    border-radius: 4px;
+  }
+  #campi {
+    display: flex; flex-direction: column; gap: 1vh;
+    width: min(90vw, 420px);
+    font-family: -apple-system, system-ui, sans-serif;
+  }
+  #campi label {
+    font-size: 10px; letter-spacing: .22em; text-transform: uppercase;
+    color: var(--dim); margin-bottom: .2em;
+  }
+  #campi input, #campi textarea {
+    background: transparent; border: none; border-bottom: 1px solid rgba(74,134,196,.25);
+    color: var(--ink); font-family: inherit;
+    font-size: 14px; padding: .5em .2em; outline: none; width: 100%;
+    transition: border-color .2s; resize: none;
+  }
+  #campi input:focus, #campi textarea:focus { border-bottom-color: var(--accent); }
+  #campi .campo { display: flex; flex-direction: column; }
+  #campi .contatore {
+    font-size: 10px; color: var(--dim); text-align: right;
+    margin-top: .2em;
+  }
+  #azioniModale {
+    display: flex; gap: .7em; flex-wrap: wrap; justify-content: center;
+    width: min(92vw, 540px);
+  }
+  #azioniModale button {
+    background: rgba(255,255,255,.04);
+    border: 1px solid rgba(172,166,154,.2); color: var(--ink);
+    cursor: pointer; padding: .85em 1.1em; border-radius: 999px;
+    font-family: -apple-system, system-ui, sans-serif;
+    font-size: 13px; letter-spacing: .04em;
+    flex: 1 1 auto; min-width: 130px;
+    display: inline-flex; align-items: center; justify-content: center; gap: .4em;
+    transition: all .25s;
+  }
+  #azioniModale button:hover { border-color: var(--accent); color: var(--accent); }
+  #scarica, #condividi { border-color: var(--accent) !important; color: var(--accent) !important; }
+  #scarica:hover, #condividi:hover { background: var(--accent); color: var(--bg-deep) !important; }
+  #condividi { font-weight: 600; }
+  #confermaDono p .hash { color: var(--accent); letter-spacing: .03em; }
+  #confermaDono p em { color: var(--ink); font-style: italic; }
+  #confermaDono .concettoPietra {
+    margin-top: 1.2em;
+    font-style: italic;
+    color: rgba(243,240,234,.6);
+    max-width: 44ch;
+    line-height: 1.6;
+  }
+
+  #confermaDono {
+    position: fixed; inset: 0; z-index: 110;
+    background: rgba(3,9,26,.97);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 4vh 6vw; gap: 2vh; text-align: center;
+  }
+  #confermaDono[hidden] { display: none; }
+  #confermaDono .pietra { font-size: clamp(48px, 6vw, 64px); }
+  #confermaDono h2 {
+    font-family: "Kode Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: clamp(24px, 3.2vw, 36px); margin: 0; font-weight: 500; letter-spacing: .02em;
+  }
+  #confermaDono p {
+    font-family: -apple-system, system-ui, sans-serif;
+    font-size: 14px; color: var(--dim2); max-width: 36ch; line-height: 1.6;
+  }
+  #confermaDono .azioniConferma {
+    display: flex; gap: 1em; flex-wrap: wrap; justify-content: center;
+  }
+  #confermaDono a, #confermaDono .btnConferma {
+    border: 1px solid var(--accent); color: var(--accent);
+    padding: .75em 1.3em; border-radius: 999px;
+    font-family: -apple-system, system-ui, sans-serif;
+    font-size: 13px; text-decoration: none;
+    transition: all .25s;
+    background: none; cursor: pointer;
+    letter-spacing: .02em;
+  }
+  #confermaDono a:hover, #confermaDono .btnConferma:hover {
+    background: var(--accent); color: var(--bg-deep);
+  }
+  #confermaDono .btnConferma#condividiInsta {
+    background: var(--accent); color: var(--bg-deep);
+    font-weight: 600;
+  }
+  #confermaDono .btnConferma#condividiInsta:hover {
+    filter: brightness(1.1);
+  }
+
+
+  /* ── MOBILE ──────────────────────────────────────────────────
+     Layout a fasce verticali precise per evitare overlap:
+     0-6   header (←, tr#acque, #tw)
+     6-22  incipit (Mi sento / Come… / sotto)
+     22-28 esporta pill (quando visibile)
+     28-43 foglio (composizione)
+     43-46 label
+     46-77 mare (parole galleggianti)
+     77-87 funzionali (colla sintattica)
+     87-100 azioni (1 riga, no footer interno) */
+  @media (max-width: 720px) {
+    /* HEADER unificato: fascia fissa 56px in alto */
+    body { padding-top: 56px; }
+    #wordmark {
+      top: 0; left: 0; right: 0;
+      transform: none;
+      height: 56px;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(5,7,13,.7);
+      -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(243,240,234,.08);
+      z-index: 70;
+    }
+    #wordmark .nome { font-size: 17px; }
+
+    #ritorna {
+      top: 10px; left: 10px;
+      z-index: 75;
+      width: 40px; height: 36px;
+      display: flex; align-items: center; justify-content: center;
+      padding: 0;
+      background: rgba(5,7,13,.5);
+      border: 1px solid rgba(243,240,234,.18);
+      border-radius: 10px;
+      font-size: 0; line-height: 1;
+    }
+    #ritorna::before {
+      content: "←";
+      display: inline-block;
+      font-size: 18px;
+      color: rgba(243,240,234,.85);
+      letter-spacing: 0;
+    }
+
+    /* hashtag compatto: wordmark (centro) e #threewaterpoetry condividono
+       la fascia 56px, niente collisione su schermi stretti. */
+    #tw3Hashtag {
+      top: 20px; right: 10px;
+      z-index: 75;
+      font-size: clamp(7.5px, 2.2vw, 9.5px);
+      letter-spacing: .04em;
+      max-width: 38vw;
+      line-height: 1.1;
+    }
+    #tw3Hashtag .sotto { display: none; }
+
+    /* INCIPIT: aria reale dal bordo nero in alto. Su iPhone SE (568h)
+       10vh = 57px, MENO dei 56px dell'header → titolo attaccato.
+       max(80px, 10vh) garantisce sempre 24px di gap dal bordo header. */
+    #incipitFisso { top: max(86px, 10vh); padding: 0 4vw; }
+    #incipitFisso .miSento { font-size: 18px; line-height: 1.1; margin-bottom: .15em; }
+    #incipitFisso .acqua { font-size: 22px; font-weight: 500; margin-bottom: .25em; }
+    #incipitFisso .tagRiga { font-size: 10px; letter-spacing: .06em; }
+    #incipitFisso .statoSezione { margin-bottom: .35em; gap: .25em; }
+    #incipitFisso .badgeAnteprima { font-size: 9px; padding: .25em .65em; }
+    #incipitFisso .notaAnteprima { font-size: 10px; max-width: 32ch; }
+
+    /* ESPORTA pill */
+    #esporta {
+      top: 24vh;
+      font-size: 11px; letter-spacing: .14em;
+      padding: .7em 1.5em;
+      box-shadow: 0 4px 18px rgba(74,134,196,.45);
+    }
+
+    /* FOGLIO: composizione — cresce davvero con i versi (era cappato a 16vh) */
+    #foglio {
+      top: 30vh;
+      width: 92vw;
+      min-height: 13vh; max-height: 14vh;
+      padding: 1.6vh 3vw;
+      font-size: clamp(18px, 5.5vw, 26px);
+      line-height: 1.45;
+    }
+    #foglio[data-versi="1"] { max-height: 14vh; }
+    #foglio[data-versi="2"] { max-height: 17vh; }
+    #foglio[data-versi="3"] { max-height: 20vh; }
+    #foglio[data-versi="4"] { max-height: 23vh; }
+    #foglio[data-versi="5"] { max-height: 25vh; }
+    #foglio[data-versi="6"] { max-height: 27vh; }
+    #foglio[data-versi="7"] { max-height: 29vh; }
+    #foglio[data-charmax="1"] { font-size: clamp(15px, 4.5vw, 21px); }
+    #foglio[data-charmax="2"] { font-size: clamp(13px, 3.8vw, 18px); }
+    #foglio[data-charmax="3"] { font-size: clamp(11px, 3.2vw, 15px); }
+    #foglio .vuoto { font-size: 12px; letter-spacing: .12em; line-height: 1.6; color: rgba(236,232,224,.88); }
+
+    /* LABEL "le parole di adriano" — segue il foglio: si abbassa quando cresce */
+    #labelParole { top: calc(31vh + 14vh + 1.2vh); padding: .35em 4vw 0; font-size: 11px; }
+    #foglio[data-versi="2"] ~ #labelParole { top: calc(31vh + 17vh + 1.2vh); }
+    #foglio[data-versi="3"] ~ #labelParole { top: calc(31vh + 20vh + 1.2vh); }
+    #foglio[data-versi="4"] ~ #labelParole { top: calc(31vh + 23vh + 1.2vh); }
+    #foglio[data-versi="5"] ~ #labelParole { top: calc(31vh + 25vh + 1.2vh); }
+    #foglio[data-versi="6"] ~ #labelParole { top: calc(31vh + 27vh + 1.2vh); }
+    #foglio[data-versi="7"] ~ #labelParole { top: calc(31vh + 29vh + 1.2vh); }
+
+    /* ERRORE limite */
+    #erroreLimite { top: 43.5vh; font-size: 11px; padding: .45em .9em; }
+
+    /* MARE: zona parole galleggianti — segue label */
+    #mare { top: calc(31vh + 14vh + 4vh); bottom: 26vh; }
+    #foglio[data-versi="2"] ~ #mare { top: calc(31vh + 17vh + 4vh); }
+    #foglio[data-versi="3"] ~ #mare { top: calc(31vh + 20vh + 4vh); }
+    #foglio[data-versi="4"] ~ #mare { top: calc(31vh + 23vh + 4vh); }
+    #foglio[data-versi="5"] ~ #mare { top: calc(31vh + 25vh + 4vh); }
+    #foglio[data-versi="6"] ~ #mare { top: calc(31vh + 27vh + 4vh); }
+    #foglio[data-versi="7"] ~ #mare { top: calc(31vh + 29vh + 4vh); }
+    .parolaMare {
+      font-size: 14px;
+      padding: .35em .65em;
+      letter-spacing: .01em;
+      font-weight: 500;
+      background: rgba(8, 10, 18, .82);
+      border: 1px solid rgba(243, 240, 234, .12);
+      text-shadow: 0 1px 3px rgba(0,0,0,.75);
+    }
+
+    /* FUNZIONALI: colla sintattica */
+    #funzionali { bottom: 14vh; padding: .6vh 2vw; }
+    #funzionali .righe { gap: .2em .45em; max-width: 100%; }
+    #funzionali .parolaF {
+      font-size: 12px; padding: .35em .55em;
+      letter-spacing: .01em;
+    }
+    .segniBar { padding: .2em .45em; gap: .08em; }
+    .segniBar .segno {
+      font-size: 13px; min-width: 1.4em;
+      padding: .3em .35em;
+    }
+
+    /* AZIONI: tap target ≥40px */
+    #azioni {
+      padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
+      gap: 6px;
+      background: rgba(3,9,26,.96);
+    }
+    #azioni .azioniRow { gap: 6px; }
+    #azioni button {
+      font-size: 11px;
+      padding: 10px 12px;
+      min-height: 40px;
+      letter-spacing: .02em;
+      border-radius: 999px;
+    }
+    #azioni .azzera { font-size: 10px; padding: 8px 10px; min-height: 36px; }
+    #azioni .secondario { font-size: 11px; }
+    /* mini-footer (©/social) anche su mobile: rende coerente la firma
+       con la home. */
+    #azioni .azioniFoot {
+      display: flex; flex-direction: row; align-items: center;
+      font-size: 9px;
+      gap: .7em;
+      padding-top: 4px;
+      border-top: 1px solid rgba(74,134,196,.06);
+    }
+    #azioni .azioniFoot .tw3Social a { width: 22px; height: 22px; }
+    #azioni .azioniFoot .tw3Social svg { width: 11px; height: 11px; }
+
+    /* Onboarding: scelte stack verticale */
+    #onboarding { padding: 4vw; gap: 1.4vh; }
+    #onboarding .pannelloOnboarding {
+      padding: 2.5vh 4vw; gap: 1.4vh;
+      max-width: 92vw;
+    }
+    #onboarding .occhiello { font-size: 10px; }
+    #onboarding h2 { font-size: 21px; line-height: 1.25; }
+    #onboarding .scelte {
+      flex-direction: column;
+      gap: .65em;
+      width: 100%;
+      margin-top: .6em;
+    }
+    #onboarding .scelta {
+      min-width: 0; width: 100%;
+      padding: .85em 1em;
+      font-size: 15px;
+      gap: .2em;
+      border-radius: 12px;
+    }
+    #onboarding .scelta .glossa { font-size: 10px; letter-spacing: .08em; }
+    #onboarding .nota { font-size: 11px; }
+
+    /* Modale export */
+    #modale { padding: 3vh 3vw 2vh; gap: 1.2vh; }
+    #card { max-width: 86vw; max-height: 42vh; }
+    #campi { gap: .8vh; width: 92vw; }
+    #campi input, #campi textarea { font-size: 14px; }
+    #paletteScelta { gap: .4em; width: 92vw; }
+    #paletteScelta .palOpt {
+      padding: .5em .8em; font-size: 10px; letter-spacing: .14em;
+    }
+    #azioniModale { width: 92vw; }
+    #azioniModale button { font-size: 12px; padding: .75em .9em; min-width: 110px; }
+
+    /* Parola custom input */
+    #parolaCustom {
+      bottom: calc(11vh + env(safe-area-inset-bottom));
+      padding: .4em .8em;
+      max-width: 90vw;
+    }
+    #parolaCustom input {
+      font-size: 16px;  /* previene zoom iOS */
+      min-width: 7em; max-width: 11em;
+    }
+
+    /* Conferma dono */
+    #confermaDono { padding: 4vh 4vw; gap: 1.4vh; }
+    #confermaDono .pietra { font-size: 44px; }
+    #confermaDono h2 { font-size: 22px; line-height: 1.2; }
+    #confermaDono p { font-size: 13px; }
+    #confermaDono .azioniConferma { gap: .6em; flex-direction: column; width: 100%; }
+    #confermaDono a, #confermaDono .btnConferma {
+      font-size: 12px; padding: .8em 1.1em;
+      width: 100%; text-align: center;
+    }
+  }
+
+  /* Schermi corti (iPhone SE 568h): comprime ulteriormente */
+  @media (max-width: 720px) and (max-height: 700px) {
+    #incipitFisso .tagRiga { display: none; }
+    #incipitFisso .notaAnteprima { display: none; }
+    #incipitFisso { top: max(62px, 7vh); }
+    #incipitFisso .miSento { font-size: 16px; }
+    #incipitFisso .acqua { font-size: 19px; }
+    #esporta { top: 19vh; }
+    #foglio { top: 25vh; max-height: 13vh; }
+    #labelParole { top: 42vh; }
+    #erroreLimite { top: 40.5vh; }
+    #mare { top: 45vh; bottom: 24vh; }
+    #funzionali { bottom: 11vh; }
+  }
+
+  /* onboarding: scelta sottostato all'apertura */
+  #onboarding {
+    position: fixed; inset: 0; z-index: 200;
+    /* velo morbido: lo sfondo libellule resta visibile dietro, leggermente
+       scurito per garantire leggibilità del testo */
+    background: linear-gradient(180deg,
+      rgba(10,7,3,.45) 0%,
+      rgba(10,7,3,.55) 50%,
+      rgba(10,7,3,.65) 100%);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 2.5vh; padding: 6vw; text-align: center;
+    opacity: 1; transition: opacity .8s ease;
+  }
+  /* card centrale che raccoglie il testo e gli dà contrasto sopra l'immagine */
+  #onboarding .pannelloOnboarding {
+    display: flex; flex-direction: column; align-items: center; gap: 2vh;
+    padding: 4vh 5vw;
+    background: rgba(10,7,3,.4);
+    border: 1px solid rgba(201,162,95,.22);
+    border-radius: 20px;
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    box-shadow: 0 20px 60px rgba(0,0,0,.55);
+    max-width: 640px;
+  }
+  #onboarding[hidden] { display: none; }
+  #onboarding.uscita { opacity: 0; pointer-events: none; }
+  #onboarding .occhiello {
+    font-family: -apple-system, system-ui, sans-serif;
+    font-size: 11px; letter-spacing: .28em; text-transform: uppercase;
+    color: rgba(201,162,95,.85);
+  }
+  #onboarding h2 {
+    font-family: "Kode Mono", ui-monospace, monospace;
+    font-weight: 400;
+    font-size: clamp(22px, 3vw, 34px);
+    color: var(--ink);
+    letter-spacing: .02em; line-height: 1.3;
+    max-width: 22ch;
+  }
+  #onboarding .scelte {
+    display: flex; gap: 1em; flex-wrap: wrap; justify-content: center;
+    margin-top: 1.2em;
+  }
+  #onboarding .scelta {
+    cursor: pointer;
+    background: rgba(255,255,255,.04);
+    border: 1px solid rgba(201,162,95,.4);
+    color: var(--ink);
+    padding: 1em 1.6em; border-radius: 14px;
+    font-family: "Kode Mono", ui-monospace, monospace;
+    font-size: clamp(15px, 1.8vw, 19px);
+    letter-spacing: .02em;
+    transition: all .25s;
+    min-width: 200px;
+    display: flex; flex-direction: column; align-items: center; gap: .4em;
+  }
+  #onboarding .scelta:hover {
+    border-color: var(--accent);
+    background: rgba(201,162,95,.12);
+    transform: translateY(-2px);
+  }
+  #onboarding .scelta .nome { font-weight: 500; }
+  #onboarding .scelta .glossa {
+    font-family: -apple-system, system-ui, sans-serif;
+    font-size: 11px; letter-spacing: .12em; text-transform: uppercase;
+    color: rgba(243,240,234,.55);
+  }
+  #onboarding .nota {
+    font-family: -apple-system, system-ui, sans-serif;
+    font-style: italic; font-size: 12px;
+    color: rgba(243,240,234,.45);
+    max-width: 38ch; margin-top: .6em;
+  }
+
+  /* hashtag persistente in alto a destra */
+  #tw3Hashtag {
+    position: fixed; top: 2.4vh; right: 2.4vw; z-index: 60;
+    font-family: -apple-system, system-ui, sans-serif;
+    font-size: 11px; letter-spacing: .22em; text-transform: uppercase;
+    color: rgba(243,240,234,.6); text-decoration: none;
+    transition: color .3s;
+  }
+  #tw3Hashtag:hover { color: #c9a583; }
+  #tw3Hashtag {
+    display: flex; flex-direction: column; align-items: flex-end; gap: .25em;
+    line-height: 1;
+  }
+  #tw3Hashtag .sotto {
+    font-size: 9px; letter-spacing: .16em;
+    color: rgba(201,165,131,.55);
+    text-transform: lowercase;
+    font-style: italic;
+  }
+</style>
+</head>
+<body>
+
+  <a id="ritorna" href="index.html?skip=1">← scegli un'altra acqua</a>
+  <a id="wordmark" href="index.html?skip=1">
+    <div class="nome">tr<span class="cancelletto">#</span>acque</div>
+  </a>
+
+  <div id="incipitFisso">
+    <div class="miSento">Mi sento</div>
+    <div class="acqua">Come una Libellula</div>
+    <div class="tagRiga">le libellule vivono anni sott'acqua, e solo dopo imparano a volare</div>
+  </div>
+
+  <div id="onboarding" role="dialog" aria-modal="true" aria-labelledby="onboardingTit">
+    <div class="pannelloOnboarding">
+      <div class="occhiello">Come una Libellula</div>
+      <h2 id="onboardingTit">Da dove vuoi iniziare?</h2>
+      <div class="scelte">
+        <button class="scelta" type="button" data-stato="sottacqua">
+          <span class="nome">Sott'Acqua</span>
+          <span class="glossa">La discesa · gli anni in apnea</span>
+        </button>
+        <button class="scelta" type="button" data-stato="provedivolo">
+          <span class="nome">Sto provando a volare</span>
+          <span class="glossa">Le prove · l'aria, la risalita</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="foglio">
+    <div class="vuoto">tocca le parole che galleggiano per comporre la poesia</div>
+  </div>
+
+  <div id="labelParole">le parole di adriano:</div>
+  <div id="mare"></div>
+
+  <div id="funzionali">
+    <div class="righe"></div>
+  </div>
+
+  <button id="esporta" disabled>↗ esporta</button>
+
+  <div id="erroreLimite" aria-live="polite"></div>
+
+  <div id="parolaCustom" role="dialog" aria-label="aggiungi una parola tua">
+    <input id="parolaCustomInput" type="text" placeholder="scrivi la tua parola…" maxlength="30" autocomplete="off" autocapitalize="none">
+    <button class="conferma" id="parolaCustomOk" type="button" title="aggiungi" aria-label="aggiungi">↵</button>
+    <button class="annulla" id="parolaCustomNo" type="button" title="annulla" aria-label="annulla">×</button>
+  </div>
+
+  <div id="azioni">
+    <div class="azioniRow">
+      <button class="azzera" id="azzera">↺ azzera</button>
+      <button class="secondario" id="indietro" title="annulla l'ultima parola o l'a-capo">← indietro</button>
+      <button class="secondario" id="invio">↵ vai a capo</button>
+      <div id="segniBar" class="segniBar"></div>
+      <button class="secondario" id="tuaParola">+ tua parola</button>
+      <button class="secondario" id="altreParole">+ altre parole</button>
+    </div>
+    <div class="azioniFoot">
+      <span class="tw3Testo"><em>© 2026 · Adriano Fontanari</em></span>
+      <span class="tw3Social">
+        <a href="https://adrianofontanari.com" target="_blank" rel="noopener" title="adrianofontanari.com" aria-label="Sito web"><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></a>
+        <a href="https://www.instagram.com/adrianofontanari/" target="_blank" rel="noopener" title="Instagram" aria-label="Instagram"><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg></a>
+      </span>
+    </div>
+  </div>
+
+  <!-- MODALE ESPORTAZIONE -->
+  <div id="modale" hidden>
+    <h3>la tua poesia</h3>
+    <canvas id="card" width="1080" height="1080"></canvas>
+    <div id="paletteScelta" role="radiogroup" aria-label="scegli il colore della card">
+      <button class="palOpt attiva" data-pal="carta" type="button">carta</button>
+      <button class="palOpt" data-pal="mare" type="button">mare</button>
+      <button class="palOpt" data-pal="notte" type="button">notte</button>
+    </div>
+    <div id="campi">
+      <div class="campo">
+        <label for="titolo">titolo (opzionale)</label>
+        <input id="titolo" type="text" placeholder="dai un nome alla tua poesia" maxlength="50" autocomplete="off" />
+      </div>
+      <div class="campo">
+        <label for="nickname">la tua firma (opzionale)</label>
+        <input id="nickname" type="text" placeholder="@tuafirma (lascia vuoto per non mostrarla)" maxlength="30" autocomplete="off" />
+      </div>
+      <div class="campo">
+        <label for="dedica">dedica o pensiero (opzionale)</label>
+        <textarea id="dedica" rows="2" maxlength="140" placeholder="a chi è dedicata?"></textarea>
+        <div class="contatore"><span id="contatoreDedica">0</span>/140</div>
+      </div>
+    </div>
+    <div id="azioniModale">
+      <button id="scarica">⬇ scarica</button>
+    </div>
+  </div>
+
+  <div id="confermaDono" hidden>
+    <div class="pietra">🪨</div>
+    <h2>La tua poesia (pietra) è stata creata.</h2>
+    <p>Condividi la tua poesia su Instagram con l'hashtag <span class="hash">#threewaterpoetry</span> — sarà visibile nella sezione <em>Pietre (Poesie) Donate</em>.</p>
+    <p class="concettoPietra">I pinguini cercano la pietra più bella.<br>Qui le pietre sono poesie da dedicare e che testimoniano un incontro tra il lettore e le mie parole.</p>
+    <div class="azioniConferma">
+      <button id="tornaModale" class="btnConferma">← modifica la poesia</button>
+      <button id="condividiInsta" class="btnConferma">↗ condividi su Instagram</button>
+      <a href="pietre.html">guarda le pietre donate</a>
+      <a href="index.html?skip=1">scegli un'altra acqua</a>
+    </div>
+  </div>
+
+<script src="pebble-api.js"></script>
+<script>
+  // ── VOCABOLARIO LIBELLULE — due sottostati ──────────────────
+  // Il libro ha due movimenti: "Sott'Acqua" (la discesa) e
+  // "Prove di Volo" (la risalita). L'utente sceglie con quale entrare,
+  // e può cambiare con lo switch in alto.
+  const paroleSottAcqua = [
+    // ── acqua e mare ─────────────────────────────────────────────
+    "mare","marina","onde","onda","navi","molo","gabbiano","sabbia",
+    "granelli","abissi","spiaggia","burrasca","crepuscoli","naufraghino",
+    "naufragio","salmastro","salmastra",
+
+    // ── città, oggetti, costruito ────────────────────────────────
+    "finestra","quadro","auto","palazzo","palazzi","gru","rottami","cantiere",
+    "cemento","metallo","strade","panchina","panchine","metro","murales","lampioni",
+    "treno","sedile","aereo","capolinea","scatoloni","cartone","scotch",
+    "porte","grata","tapparella","riflessi","lembi","cellulare","braccialetto",
+    "casa","vetro","fontana","roccia","terreno","vie","destinazione","incrocio",
+    "incroci","scarpe","legno","orologio","integratori","caffè","candela",
+    "lettere","inchiostro","crollo","luci","pupazzo","sentinella","lame",
+
+    // ── natura, elementi, vegetazione ────────────────────────────
+    "fiore","ginestra","bacca","mora","veleno","rami","fusto","albero",
+    "alveare","narciso","ulivo","foglia","giardino","albore","vita",
+    "piccione","termiti","sole","cielo","ghiaccio","nebbia","vento","terra",
+    "terremoti","terremoto",
+
+    // ── tempo ────────────────────────────────────────────────────
+    "tempo","giorni","notte","giornate","novembre","estate","futuro","domani",
+    "ora","giovinezza","vespro","attesa","fine","infanzia",
+
+    // ── corpo, sensi, gesti ──────────────────────────────────────
+    "cuore","battito","occhi","ciglia","volto","lacrime","capelli","piedi",
+    "sangue","sguardo","sguardi","impronte","gusto","brivido","brividi",
+    "vertigini","corpo","passi","passanti","scatto","respiri","spine",
+    "bagliore","bagliori",
+
+    // ── suono e voce ─────────────────────────────────────────────
+    "vibrazioni","rumore","frastuono","garriti","suono","schianto","clamore",
+    "sirene","silenzi","silenzio","canzoni","piano","pianista","spartito",
+    "corda","melodia","eco","note","parole","elogio",
+
+    // ── vuoto, mancanza, dolore ──────────────────────────────────
+    "vuoto","mancanza","mancanze","necrosi","necrologio","buco","colpe","pene","dolore",
+    "terrore","disgusto","anestesia","coma","parte","orda",
+
+    // ── anima, incontro, persone ─────────────────────────────────
+    "amore","bene","candore","presenza","anime","ragazzo","bambino",
+    "adolescente","coppie","pensiero","sonnambulo","incontro","idealizzazioni",
+    "lividi","sogno","realtà","canzone",
+
+    // ── qualità (aggettivi) ──────────────────────────────────────
+    "assordanti","immobile","giallo","schiacciato","caduto","travolte","spezzati",
+    "ingiusta","lento","nuovi","abbattute","ferme","arido","vuota","infilzato",
+    "sfocato","seduto","primo","grigi","vivo","mute","slacciate","altra",
+    "altri","caldo","sveglio","sbagliata","passata","antico","autentiche",
+    "vive","solo","blu","bianco","amato","abbandonato","calpestata","pazienti",
+    "possibile","pazzi","asettiche","vuote","colmi","fragili","odierna",
+    "spenta","chiuse","nero","atroci","vero","interiore","lontano","portato",
+
+    // ── verbi ────────────────────────────────────────────────────
+    "guardo","tolgo","travolge","può","sollevare","diventa","appare","s'aggiusta",
+    "lotterò","m'accascio","riescono","ballare","fustiga","gela","sono","pulsa",
+    "giro","imploro","scappare","merita","vedere","cade","urla","spero","sarà",
+    "ha","è","accoglie","rinnega","bruciare","veder","cancellare","sbocci",
+    "resisti","tremo","cado","dimentico","chiedo","soffrire","chiedono","vivere",
+    "nascondono","parlino","riposa","riflette","entrare","ignora","sente",
+    "ballano","vedo","conosco","rimangono","notano","tirare","rendono",
+    "scorgono","passerà","sembran","incrociano","accadrà","noto","divorano",
+    "distolgo","sento","tocca","risuona","cerco","vibra","ferma","strappa",
+    "ritrovo","funzionerà","cammina","vola","sveglia","sognava","fosse",
+    "osserva","vattene",
+
+    // ── funzionali (avverbi pieni) ───────────────────────────────
+    "fuori","lì","là","sopra","poco","troppo","tanto","più","purtroppo",
+    "diversamente","chissà"
+  ];
+
+  const paroleProveDiVolo = [
+    // ── cielo, volo, aria ────────────────────────────────────────
+    "sole","orizzonte","lampo","vento","brezza","ali","volo","aquilotto",
+    "falco","uccellini","usignolo","gabbiano","altezza",
+
+    // ── mare, acqua ──────────────────────────────────────────────
+    "mare","onde","acqua","medusa","faro","piscina","isola","spiaggia",
+    "lontananza","sabbia","orme","neve",
+
+    // ── terra, montagna, materia ─────────────────────────────────
+    "pietra","oro","miniera","pala","polvere","muro","monti","montagne",
+    "monte","montagna","pini","bosco","deserto","granello","carboni","cenere",
+    "carbonio","materia","ardesia","rosa","genesi","mondo","frutta","albero",
+    "narciso","tempesta","tuoni","grandine","inverno","agosto","foschia",
+
+    // ── animali ──────────────────────────────────────────────────
+    "formica","zampe",
+
+    // ── costruito, veicoli, oggetti ──────────────────────────────
+    "cemento","vetro","moto","cavalletto","parapetto","luce","scale","rotaie",
+    "cavallo","lancia","ospedale","distributore","benzina","candele","pedale",
+    "specchietto","faretto","LP","divise","armi","elettricità","cena","torta","polizia",
+    "soldati","soldato",
+
+    // ── corpo, sensi, gesti ──────────────────────────────────────
+    "occhi","sguardo","schiena","polmoni","piedi","mano","sangue","macchie",
+    "buio","vista","visibilità","affanno","rombo","boato",
+
+    // ── tempo, momento ───────────────────────────────────────────
+    "tempo","notte","momento","attimo","inizio","presente","via","viaggio",
+
+    // ── anima, emozione, incontro ────────────────────────────────
+    "stupore","bellezza","speranza","meraviglia","tenerezza","pietà","anima",
+    "connessione","desiderio","ricerca","calore","incontro","scorcio",
+    "emozioni","cose","modo","movimento","parola","bisogno","silenzio",
+    "solitudine","segno","pena","colpa","dubbio","pensiero","nome",
+    "rinascita","minatore","prove",
+
+    // ── qualità (aggettivi) ──────────────────────────────────────
+    "bello","infinito","due","stessi","graffiato","fermo","esausta","difettosa",
+    "vuota","solo","capaci","colmi","labile","fugace","vulnerabile","palmati",
+    "lambito","tanti","uguale","unico","rumoroso","ingenuo","illuso","altre",
+    "qualche","vicina","viva","imperterrito","costretta","congelate","ardenti",
+    "roventi","bruciata","leggiadro","possente","accecato","condivisa","basso",
+    "libero","amato","acerba","vuoto","nascosto","blu",
+
+    // ── verbi ────────────────────────────────────────────────────
+    "scalda","conosce","perde","vede","sente","nasconde","lascia","vale","credon",
+    "veder","san","provo","ballare","perdo","sono","cerco","vedo","ballo","cammino",
+    "cercavo","duole","sia","preso","riempio","annebbia","continuo","scavare",
+    "è","porta","abbraccia","evitano","vuole","render","riesce","spezzare","ha",
+    "vedere","urla","resiste","vai","cercare","può","riempire","pensi","offra",
+    "calmare","andato","stai","immaginare","esauriscono","schianta","dar","possa",
+    "dimenticare","viverlo","bastata","ricordare","vuol","trattenere","basterebbe",
+    "basta","poter","amare","lottare","evitare","essere","trafitto","cavalcar",
+    "lambiscono","spariscono","speravo","trovare","importa","ferisce","sembra",
+    "credere","averti","cinguetta","cura","accarezzo","vive","continuare",
+    "correre","potrebbe","deve","alzare","sarà","vola","apprezzerà","accorgerà",
+    "vorrei","raccontarti","diventare","devi","udire","esplodere","fermenta",
+    "spicchierà","viaggiare","vivere","guardo","premo","accelerare","voglio",
+    "arrivare","distolgo","prendo","accendo","continua","deposero","staccarono",
+    "arrende","sorrise","vengo","smesso","sceso","trovato","perso",
+    "incrociato","scalare",
+
+    // ── suono e ritmo ────────────────────────────────────────────
+    "ritmo","beat",
+
+    // ── funzionali (avverbi pieni) ───────────────────────────────
+    "fuori","dentro","oltre","là","lì","qua","eppur","forse","semplicemente",
+    "talvolta","tanto","mica","sì","contro"
+  ];
+
+  // Nessuna persistenza: ogni visita l'utente sceglie di nuovo
+  // tra Sott'Acqua e Prove di Volo nell'overlay onboarding.
+  let statoAttivo = null;
+  let contenuto = paroleSottAcqua; // fallback prima della scelta
+
+  // funzionali: la "colla" sintattica — lista UNIFORME su libellule / onde /
+  // connessioni. Copre i casi specifici di tutte e tre le raccolte
+  // (es. `degli` e `d'un` per "Riconoscimento", `delle`/`dell'`/`finché`
+  // per Libellule).
+  // funzionali: cap a ~18 per sezione (i più frequenti nei testi), così la
+  // barra resta leggibile e non si sovrappongono sul mare.
+  const funzionaliSottAcqua = [
+    "il","la","le","un","una",
+    "di","a","da","in","per","tra","senza","del","nel",
+    "mi","si","e","ma","che","non"
+  ];
+
+  const funzionaliProveDiVolo = [
+    "il","la","le","un","una",
+    "di","a","da","in","per","con","del",
+    "io","mi","si","e","ma","che","non","ancora"
+  ];
+
+  let funzionali = funzionaliSottAcqua; // fallback prima della scelta
+
+  const punteggiatura = [",", ".", ":", ";", "-", "?", "!"];
+
+  // quante parole di contenuto galleggiano per sessione
+  // su mobile partiamo con MENO parole: la zona mare è stretta e con troppe
+  // parole il placement è obbligato a sovrapporle (anche con padding alto).
+  const N_PAROLE = window.innerWidth < 720 ? 6 : 12;
+  const N_AGGIUNTA = window.innerWidth < 720 ? 3 : 4;
+  const N_MAX = window.innerWidth < 720 ? 14 : 20;
+
+  // ── STATO ────────────────────────────────────────────────────
+  const versi = [[]]; // singolo verso per ora, ma struttura pronta per a-capo
+  let nodiMare = []; // {el, parola}
+
+  // ── DOM ──────────────────────────────────────────────────────
+  const mare = document.getElementById("mare");
+  const foglio = document.getElementById("foglio");
+  const funzEl = document.querySelector("#funzionali .righe");
+  const btnEsporta = document.getElementById("esporta");
+  const btnAzzera = document.getElementById("azzera");
+  const btnInvio = document.getElementById("invio");
+
+  // ── UTIL ─────────────────────────────────────────────────────
+  function shuffle(arr) {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+  function rand(min, max) { return Math.random() * (max - min) + min; }
+
+  // ── SPAWN PAROLE NEL MARE ────────────────────────────────────
+  // Sistema anti-sovrapposizione: ogni parola tiene il proprio bounding box
+  // in percentuali viewport; placement cerca spot libero con max tentativi.
+  let driftId = 0;
+  const stylesDinamici = document.createElement("style");
+  document.head.appendChild(stylesDinamici);
+
+  // posizioni occupate: { xPct, yPct, wPct, hPct }
+  let occupate = [];
+
+  function stimaIngombro(parola) {
+    const isMobile = window.innerWidth < 720;
+    // stima VOLUTAMENTE PIÙ LARGA della realtà: la zona mare è stretta e
+    // sovrastimare la footprint evita "tagliate" (parole che sforano i
+    // bordi) e "sovrapposizioni" (collision detection troppo permissiva).
+    const charW = isMobile ? 2.8 : 1.7;
+    const baseW = isMobile ? 16 : 10;
+    const wPct = Math.min(baseW + parola.length * charW, 88);
+    const hPct = isMobile ? 24 : 28;
+    return { wPct, hPct };
+  }
+
+  function spotLibero(parola, padding = 16) {
+    const { wPct, hPct } = stimaIngombro(parola);
+    const margineX = 9;
+    const margineY = 10;
+    const xMin = wPct / 2 + margineX;
+    const xMax = 100 - wPct / 2 - margineX;
+    const yMin = hPct / 2 + margineY;
+    const yMax = 100 - hPct / 2 - margineY;
+    let migliore = null;
+    let miglioreDist = -Infinity;
+
+    for (let tent = 0; tent < 120; tent++) {
+      const x = rand(xMin, xMax);
+      const y = rand(yMin, yMax);
+      let minSep = Infinity;
+      let ok = true;
+      for (const o of occupate) {
+        // distanza tra i bordi dei due rettangoli (negativa = sovrapposti)
+        const dx = Math.abs(x - o.xPct) - (wPct + o.wPct) / 2;
+        const dy = Math.abs(y - o.yPct) - (hPct + o.hPct) / 2;
+        // due rect non si sovrappongono se ALMENO uno tra dx/dy >= 0
+        const sep = Math.max(dx, dy);
+        if (sep < padding) ok = false;
+        if (sep < minSep) minSep = sep;
+      }
+      if (ok) return { x, y, wPct, hPct };
+      if (minSep > miglioreDist) {
+        miglioreDist = minSep;
+        migliore = { x, y, wPct, hPct };
+      }
+    }
+    return migliore;
+  }
+
+  function creaParolaMare(parola) {
+    const el = document.createElement("span");
+    el.className = "parolaMare entra";
+    el.textContent = parola;
+
+    const pos = spotLibero(parola);
+    // spotLibero ragiona in CENTRI (bounding box centrato). CSS `left/top`
+    // pongono il BORDO. Senza correzione le parole lunghe (es. "riconoscimento")
+    // sforano a destra e vengono troncate. Convertiamo centro → bordo qui.
+    el.style.left = `${pos.x - pos.wPct / 2}%`;
+    el.style.top = `${pos.y - pos.hPct / 2}%`;
+    occupate.push({ xPct: pos.x, yPct: pos.y, wPct: pos.wPct, hPct: pos.hPct, el });
+
+    // drift molto lieve e lento: le parole devono essere LEGGIBILI, non
+    // saltellare. Ampiezza ~2-4px, durata 25-40s (movimento al limite del
+    // percepibile, come pietre sul fondo di uno stagno calmo).
+    const id = driftId++;
+    const driftXamt = rand(2, 4) * (Math.random() > .5 ? 1 : -1);
+    const driftYamt = rand(1.5, 3);
+    const durX = rand(28, 42);
+    const durY = rand(22, 34);
+    const delayX = -rand(0, durX);
+    const delayY = -rand(0, durY);
+
+    el.style.animation = `
+      driftX-${id} ${durX}s ${delayX}s ease-in-out infinite alternate,
+      driftY-${id} ${durY}s ${delayY}s ease-in-out infinite alternate
+    `;
+
+    stylesDinamici.sheet.insertRule(`
+      @keyframes driftX-${id} {
+        from { margin-left: 0; }
+        to   { margin-left: ${driftXamt}px; }
+      }
+    `, stylesDinamici.sheet.cssRules.length);
+    stylesDinamici.sheet.insertRule(`
+      @keyframes driftY-${id} {
+        from { margin-top: 0; }
+        to   { margin-top: ${driftYamt}px; }
+      }
+    `, stylesDinamici.sheet.cssRules.length);
+
+    el.addEventListener("click", () => prendiDalMare(el, parola));
+    return el;
+  }
+
+  function paroleAttualiInMare() {
+    return new Set(nodiMare.map(n => n.parola));
+  }
+
+  function spawnMare() {
+    mare.innerHTML = "";
+    nodiMare = [];
+    occupate = [];
+    const pool = shuffle(contenuto).slice(0, N_PAROLE);
+    pool.forEach((parola) => {
+      const el = creaParolaMare(parola);
+      mare.appendChild(el);
+      nodiMare.push({ el, parola });
+    });
+    aggiornaBottoneAltre();
+  }
+
+  function aggiungiAltreParole() {
+    renderFunzionali(); // ripesca anche un nuovo sottoinsieme di funzionali
+    const giaInMare = paroleAttualiInMare();
+    const disponibili = contenuto.filter(p => !giaInMare.has(p));
+    const quante = Math.min(N_AGGIUNTA, N_MAX - nodiMare.length, disponibili.length);
+    if (quante <= 0) return;
+    const nuove = shuffle(disponibili).slice(0, quante);
+    nuove.forEach((parola) => {
+      const el = creaParolaMare(parola);
+      mare.appendChild(el);
+      nodiMare.push({ el, parola });
+    });
+    aggiornaBottoneAltre();
+  }
+
+  function aggiornaBottoneAltre() {
+    const btn = document.getElementById("altreParole");
+    if (!btn) return;
+    btn.disabled = nodiMare.length >= N_MAX;
+  }
+
+  // ── PRENDI parola dal mare → foglio ──────────────────────────
+  function prendiDalMare(el, parola) {
+    el.classList.add("dissolve");
+    aggiungiAlFoglio(parola);
+    setTimeout(() => {
+      el.remove();
+      nodiMare = nodiMare.filter(n => n.el !== el);
+      occupate = occupate.filter(o => o.el !== el);
+      aggiornaBottoneAltre();
+    }, 350);
+  }
+
+  // ── LIMITI: 7 versi, 38 caratteri per riga ───────────────────
+  const MAX_CHAR_PER_RIGA = 38;
+  let timerErrore = null;
+  function mostraErrore(msg) {
+    const el = document.getElementById("erroreLimite");
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add("visibile");
+    if (timerErrore) clearTimeout(timerErrore);
+    timerErrore = setTimeout(() => el.classList.remove("visibile"), 3500);
+  }
+  function nascondiErrore() {
+    const el = document.getElementById("erroreLimite");
+    if (!el) return;
+    el.classList.remove("visibile");
+    if (timerErrore) { clearTimeout(timerErrore); timerErrore = null; }
+  }
+  function lunghezzaRiga(riga) { return riga.join(" ").length; }
+
+  // ── AGGIUNGI parola al foglio ────────────────────────────────
+  function aggiungiAlFoglio(parola) {
+    const ultima = versi[versi.length - 1];
+    const aggiunta = parola.length + (ultima.length > 0 ? 1 : 0);
+    if (lunghezzaRiga(ultima) + aggiunta > MAX_CHAR_PER_RIGA) {
+      mostraErrore("Limite di " + MAX_CHAR_PER_RIGA + " caratteri per verso raggiunto. Vai a capo o togli una parola.");
+      return;
+    }
+    ultima.push(parola);
+    nascondiErrore();
+    render();
+  }
+
+  function poesiaVuota() {
+    return versi.every(r => r.length === 0);
+  }
+
+  function render() {
+    foglio.innerHTML = "";
+    if (typeof aggiornaInvio === "function") aggiornaInvio();
+    if (poesiaVuota()) {
+      const v = document.createElement("div");
+      v.className = "vuoto";
+      v.textContent = "tocca le parole che galleggiano per comporre la poesia";
+      foglio.appendChild(v);
+      foglio.classList.remove("pieno");
+      foglio.removeAttribute("data-versi");
+      foglio.removeAttribute("data-charmax");
+      btnEsporta.disabled = true;
+      btnEsporta.classList.remove("visibile");
+      return;
+    }
+    foglio.classList.add("pieno");
+    // conta TUTTI i versi (anche quelli vuoti) per dimensionare il foglio
+    // appena si aggiunge un a-capo, prima ancora di scrivere la parola dopo
+    const numVersi = Math.min(7, Math.max(1, versi.length));
+    foglio.dataset.versi = numVersi;
+    // shrink del font in base alla riga più lunga (come nella composizione):
+    // ogni verso resta su una sola riga, è il font che si stringe.
+    const maxLen = Math.max(0, ...versi.map(r => lunghezzaRiga(r)));
+    let bucket = 0;
+    if (maxLen > 32) bucket = 3;
+    else if (maxLen > 26) bucket = 2;
+    else if (maxLen > 20) bucket = 1;
+    foglio.dataset.charmax = String(bucket);
+    btnEsporta.disabled = false;
+    btnEsporta.classList.add("visibile");
+    versi.forEach((riga) => {
+      const versoEl = document.createElement("span");
+      versoEl.className = "verso";
+      riga.forEach((p, j) => {
+        const sp = document.createElement("span");
+        sp.className = "parola entrata";
+        sp.textContent = p;
+        sp.title = "togli";
+        sp.addEventListener("click", () => {
+          riga.splice(j, 1);
+          render();
+        });
+        versoEl.appendChild(sp);
+      });
+      foglio.appendChild(versoEl);
+    });
+  }
+
+  // ── FUNZIONALI (solo parole di servizio) ─────────────────────
+  // Regola: mostriamo solo un sottoinsieme della "colla" sintattica, non tutto
+  // il db, così la barra resta su 1-2 righe e non si sovrappone al mare/azioni.
+  // Gli altri si pescano riproponendo il subset con "+ altre parole".
+  const N_FUNZ = window.innerWidth < 720 ? 9 : 18;
+  let funzMostrati = [];
+  function pescaFunzionali() {
+    funzMostrati = funzionali.length > N_FUNZ ? shuffle(funzionali).slice(0, N_FUNZ) : [...funzionali];
+  }
+  function renderFunzionali() {
+    pescaFunzionali();
+    funzEl.innerHTML = "";
+    funzMostrati.forEach((w, i) => {
+      const sp = document.createElement("span");
+      sp.className = "parolaF";
+      sp.textContent = w;
+      sp.addEventListener("click", () => aggiungiAlFoglio(w));
+      funzEl.appendChild(sp);
+      if (i < funzMostrati.length - 1) {
+        const d = document.createElement("span");
+        d.className = "divisore"; d.textContent = "·";
+        funzEl.appendChild(d);
+      }
+    });
+    adattaFondo();
+  }
+
+  // Posizionamento dinamico del fondo: i funzionali stanno SOPRA la barra azioni
+  // (più alta ora col footer a 2 righe) e il mare sta sopra i funzionali → niente
+  // si sovrappone. Ricalcolato a ogni render dei funzionali e a ogni resize.
+  function adattaFondo() {
+    const azioni = document.getElementById("azioni");
+    const funz = document.getElementById("funzionali");
+    if (!azioni || !funz) return;
+    const azH = azioni.offsetHeight;
+    funz.style.bottom = (azH + 12) + "px";
+    const funzH = funz.offsetHeight;
+    mare.style.bottom = (azH + funzH + 22) + "px";
+  }
+  window.addEventListener("resize", adattaFondo);
+
+  // ── AZIONI ───────────────────────────────────────────────────
+  document.getElementById("altreParole").addEventListener("click", aggiungiAltreParole);
+
+  btnAzzera.addEventListener("click", () => {
+    if (poesiaVuota()) return;
+    versi.length = 0;
+    versi.push([]);
+    render();
+  });
+
+  const MAX_VERSI = 7;
+  function aggiornaInvio() {
+    btnInvio.classList.toggle("disabilitato", versi.length >= MAX_VERSI);
+  }
+  btnInvio.addEventListener("click", () => {
+    // permettiamo righe vuote (per spaziatura/respiro);
+    // l'utente può annullare con "← indietro" se sbaglia.
+    if (versi.length >= MAX_VERSI) {
+      mostraErrore("Limite versi raggiunto. Tre Acque supporta massimo 7 versi.");
+      return;
+    }
+    versi.push([]);
+    nascondiErrore();
+    render();
+  });
+
+  // ← indietro: se l'ultima riga è vuota la rimuove (annulla a-capo),
+  // altrimenti toglie l'ultima parola di quella riga.
+  document.getElementById("indietro").addEventListener("click", () => {
+    if (versi.length === 1 && versi[0].length === 0) return;
+    const ultima = versi[versi.length - 1];
+    if (ultima.length === 0) {
+      versi.pop();
+    } else {
+      ultima.pop();
+    }
+    render();
+  });
+
+  // + tua parola: apre input inline, Enter conferma, Esc annulla
+  const pc = document.getElementById("parolaCustom");
+  const pcInput = document.getElementById("parolaCustomInput");
+  function apriCustom() {
+    pcInput.value = "";
+    pc.classList.add("aperto");
+    setTimeout(() => pcInput.focus(), 30);
+  }
+  function chiudiCustom() {
+    pc.classList.remove("aperto");
+    pcInput.blur();
+  }
+  function confermaCustom() {
+    const w = pcInput.value.trim();
+    if (w) aggiungiAlFoglio(w);
+    chiudiCustom();
+  }
+  document.getElementById("tuaParola").addEventListener("click", apriCustom);
+  document.getElementById("parolaCustomOk").addEventListener("click", confermaCustom);
+  document.getElementById("parolaCustomNo").addEventListener("click", chiudiCustom);
+  pcInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") { e.preventDefault(); confermaCustom(); }
+    else if (e.key === "Escape") { e.preventDefault(); chiudiCustom(); }
+  });
+  // chiudi cliccando fuori
+  document.addEventListener("click", (e) => {
+    if (!pc.classList.contains("aperto")) return;
+    if (pc.contains(e.target)) return;
+    if (e.target.id === "tuaParola") return;
+    chiudiCustom();
+  });
+
+  btnEsporta.addEventListener("click", () => apriEsporta());
+
+  // ── ESPORTAZIONE (canvas + condivisione + pebble) ────────────
+  // riuso pattern dalla composizione
+  const modale = document.getElementById("modale");
+  const canvas = document.getElementById("card");
+  const nickInput = document.getElementById("nickname");
+  const titoloInput = document.getElementById("titolo");
+  const dedicaInput = document.getElementById("dedica");
+  const contDedica = document.getElementById("contatoreDedica");
+
+  const NICK_KEY = "tracque_nick";
+  nickInput.value = localStorage.getItem(NICK_KEY) || "";
+
+  [nickInput, titoloInput].forEach(el => {
+    el.addEventListener("input", () => {
+      if (el === nickInput) localStorage.setItem(NICK_KEY, el.value);
+      disegnaCard();
+    });
+  });
+  dedicaInput.addEventListener("input", () => {
+    contDedica.textContent = dedicaInput.value.length;
+    disegnaCard();
+  });
+
+  async function apriEsporta() {
+    if (poesiaVuota()) return;
+    try {
+      await document.fonts.load('700 30px "Kode Mono"');
+      await document.fonts.load('600 24px "Kode Mono"');
+      await document.fonts.load('400 44px "Kode Mono"');
+    } catch(e) {}
+    contDedica.textContent = dedicaInput.value.length;
+    disegnaCard();
+    pebbleContata = false;
+    modale.hidden = false;
+  }
+
+  // ── PALETTE ─────────────────────────────────────────────────
+  // Tre tonalità per la card esportata. Ricalcano i tre "stati"
+  // dell'opera: mare (la pagina attuale), notte (la soglia di apertura),
+  // sabbia (la stampa, l'inversa fotografica).
+  // Convenzione instapoetry: la carta avorio (chiara, alto contrasto) è il default.
+  // mare/notte restano come varianti di "mood" scuro.
+  const PALETTE = {
+    carta: {
+      bg: ["#f6f1e6", "#f1ead9", "#e9dfc8"],
+      ink: "#1b1712", inkDim: "#564b3b", inkMuted: "#998b75",
+      accent: "#2e5f96", accentSoft: "#7a5a2a",
+      sepAlpha: .45
+    },
+    mare: {
+      bg: ["#0d2742", "#0a1c30", "#06101f"],
+      ink: "#f1ece2", inkDim: "#c2cedc", inkMuted: "#8aa0b4",
+      accent: "#6fb2dd", accentSoft: "#c9a583",
+      sepAlpha: .35
+    },
+    notte: {
+      bg: ["#15130f", "#100e0b", "#0a0908"],
+      ink: "#f4efe4", inkDim: "#cfc6b6", inkMuted: "#8f8472",
+      accent: "#c9a25f", accentSoft: "#c9a583",
+      sepAlpha: .4
+    }
+  };
+  const PALETTE_KEY = "tracque_palette_libellule";
+  let paletteAttiva = PALETTE[localStorage.getItem(PALETTE_KEY)] ? localStorage.getItem(PALETTE_KEY) : "carta";
+
+  function setPalette(nome) {
+    if (!PALETTE[nome]) return;
+    paletteAttiva = nome;
+    localStorage.setItem(PALETTE_KEY, nome);
+    document.querySelectorAll("#paletteScelta .palOpt").forEach(b => {
+      b.classList.toggle("attiva", b.dataset.pal === nome);
+    });
+    disegnaCard();
+  }
+
+  // helper: testo con letter-spacing manuale su canvas
+  function drawSpacedText(ctx, text, cx, y, spacing) {
+    const chars = text.split("");
+    const widths = chars.map(c => ctx.measureText(c).width);
+    const totalW = widths.reduce((a, b) => a + b + spacing, -spacing);
+    let cur = cx - totalW / 2;
+    const prevAlign = ctx.textAlign;
+    ctx.textAlign = "left";
+    chars.forEach((c, i) => {
+      ctx.fillText(c, cur, y);
+      cur += widths[i] + spacing;
+    });
+    ctx.textAlign = prevAlign;
+  }
+
+  function disegnaCard() {
+    const W = 1080, H = 1080;
+    const ctx = canvas.getContext("2d");
+    const p = PALETTE[paletteAttiva];
+    ctx.clearRect(0, 0, W, H);
+
+    // sfondo gradiente
+    const grad = ctx.createLinearGradient(0, 0, 0, H);
+    grad.addColorStop(0,  p.bg[0]);
+    grad.addColorStop(.5, p.bg[1]);
+    grad.addColorStop(1,  p.bg[2]);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, H);
+    ctx.textBaseline = "alphabetic";
+    ctx.textAlign = "center";
+    const cx = W / 2;
+    const maxW = W - 200; // colonna stretta e centrata: il testo respira nel quadro
+
+    // ── FRAME POETICO: "mi sento come conness*" — minuscolo, italico, etereo ──
+    // sostituisce l'etichetta di sezione: dichiarazione emotiva, registro instapoetry
+    const frame = "mi sento come una libellula";
+
+    // ── POESIA: frame + titolo + corpo come UN gruppo, centrato nel quadro ──
+    // (tutto minuscolo: firma dell'instapoetry — nessuna lettera più importante di un'altra)
+    const titoloPoesia = (titoloInput.value || "").trim().toLowerCase();
+    const righe = versi.map(r => r.join(" ")).filter(s => s.length > 0);
+
+    const top = 150, bottom = H - 220, regionH = bottom - top;
+    const frameFs = 19, frameGap = 50;
+
+    // titolo (minuscolo, peso medio, adattivo)
+    let tfs = 0, gapTitolo = 0;
+    if (titoloPoesia) {
+      tfs = 34;
+      while (tfs >= 24) {
+        ctx.font = `500 ${tfs}px "Kode Mono", ui-monospace, monospace`;
+        if (ctx.measureText(titoloPoesia).width <= maxW) break;
+        tfs -= 1;
+      }
+      gapTitolo = tfs * 1.7;
+    }
+
+    // corpo: UNA riga per verso (niente wrap) — coerente col foglio di composizione,
+    // dove ogni verso resta su una sola riga e il font si stringe per stare in larghezza
+    const budget = regionH - frameFs - frameGap - (titoloPoesia ? tfs + gapTitolo : 0);
+    let fs = 56; const minFs = 22;
+    let lineH = fs * 1.62;
+    while (fs >= minFs) {
+      ctx.font = `400 ${fs}px "Kode Mono", ui-monospace, monospace`;
+      lineH = fs * 1.62;
+      const largheOk = righe.every(s => ctx.measureText(s).width <= maxW);
+      if (largheOk && righe.length * lineH <= budget) break;
+      fs -= 1;
+    }
+    ctx.font = `400 ${fs}px "Kode Mono", ui-monospace, monospace`;
+    lineH = fs * 1.62;
+
+    const corpoH = righe.length * lineH;
+    const gruppoH = frameFs + frameGap + (titoloPoesia ? tfs + gapTitolo : 0) + corpoH;
+    let y = top + Math.max(0, (regionH - gruppoH) / 2);
+
+    // frame (in accento: la voce della sezione)
+    y += frameFs;
+    ctx.fillStyle = p.accent;
+    ctx.font = `italic 400 ${frameFs}px "Kode Mono", ui-monospace, monospace`;
+    ctx.fillText(frame, cx, y);
+    y += frameGap;
+
+    // titolo + breve filetto centrato (segno tipografico discreto)
+    if (titoloPoesia) {
+      y += tfs;
+      ctx.fillStyle = p.ink;
+      ctx.font = `500 ${tfs}px "Kode Mono", ui-monospace, monospace`;
+      ctx.fillText(titoloPoesia, cx, y);
+      ctx.strokeStyle = p.accent; ctx.globalAlpha = p.sepAlpha;
+      ctx.beginPath(); ctx.moveTo(cx - 28, y + tfs * .5); ctx.lineTo(cx + 28, y + tfs * .5); ctx.stroke();
+      ctx.globalAlpha = 1;
+      y += gapTitolo;
+    }
+
+    // corpo (centrato) — un verso per riga, come nel foglio
+    ctx.fillStyle = p.ink;
+    ctx.font = `400 ${fs}px "Kode Mono", ui-monospace, monospace`;
+    y += fs;
+    righe.forEach((ln, i) => ctx.fillText(ln, cx, y + i * lineH));
+
+    // ── FOOTER (basso, centrato, minimale) ──
+    // ordine voluto: composta da → dedica → su parole di @adrianofontanari → brand
+    let fy = H - 165;
+    const nick = normalizzaNick(nickInput.value);
+    if (nick) {
+      ctx.fillStyle = p.inkDim;
+      ctx.font = 'italic 16px "Kode Mono", ui-monospace, monospace';
+      ctx.fillText(`composta da ${nick}`, cx, fy);
+      fy += 26;
+    }
+
+    // dedica — subito dopo (consequenziale), max 2 righe
+    const dedicaTxt = (dedicaInput.value || "").trim();
+    if (dedicaTxt) {
+      ctx.fillStyle = p.inkMuted;
+      ctx.font = 'italic 14px "Kode Mono", ui-monospace, monospace';
+      const parole = ("dedica: " + dedicaTxt).split(/\s+/);
+      let linea = "", righeD = [];
+      for (const w of parole) {
+        const t = linea ? linea + " " + w : w;
+        if (linea && ctx.measureText(t).width > maxW) { righeD.push(linea); linea = w; }
+        else linea = t;
+      }
+      if (linea) righeD.push(linea);
+      righeD = righeD.slice(0, 2);
+      righeD.forEach((l, i) => ctx.fillText(l, cx, fy + i * 19));
+      fy += righeD.length * 19 + 4;
+    }
+
+    // su parole di @adrianofontanari — dopo la dedica
+    ctx.fillStyle = p.inkMuted;
+    ctx.font = 'italic 14px "Kode Mono", ui-monospace, monospace';
+    ctx.fillText("su parole di @adrianofontanari", cx, fy);
+
+    // brand discreto in fondo: tr#acque (il # in accento) + url · hashtag
+    ctx.font = '600 18px "Kode Mono", ui-monospace, monospace';
+    {
+      const tr = "tr", hash = "#", acque = "acque";
+      const wTr = ctx.measureText(tr).width, wH = ctx.measureText(hash).width, wA = ctx.measureText(acque).width;
+      const tot = wTr + wH + wA;
+      ctx.textAlign = "left";
+      const xs = cx - tot / 2, yb = H - 58;
+      ctx.fillStyle = p.ink;    ctx.fillText(tr, xs, yb);
+      ctx.fillStyle = p.accent; ctx.fillText(hash, xs + wTr, yb);
+      ctx.fillStyle = p.ink;    ctx.fillText(acque, xs + wTr + wH, yb);
+      ctx.textAlign = "center";
+    }
+    ctx.fillStyle = p.inkMuted;
+    ctx.font = '400 12px "Kode Mono", ui-monospace, monospace';
+    ctx.fillText("threewater.adrianofontanari.com  ·  #threewaterpoetry", cx, H - 36);
+  }
+
+  function normalizzaNick(s) {
+    if (!s) return "";
+    const pulito = s.trim().replace(/^@+/, "");
+    if (!pulito) return "";
+    return "@" + pulito;
+  }
+
+  let pebbleContata = false;
+
+  async function contaPebble() {
+    if (pebbleContata) return;
+    pebbleContata = true;
+    try {
+      await PEBBLE_API.submit({
+        acqua: "libellule",
+        stato_acqua: typeof statoAttivo !== "undefined" ? (statoAttivo || null) : null,
+        poesia: versi.map(r => r.join(" ")).filter(s => s.length > 0).join("\n"),
+        titolo: titoloInput.value.trim() || null,
+        firma: normalizzaNick(nickInput.value) || null,
+        dedica: dedicaInput.value.trim() || null
+      });
+    } catch (e) { /* silent */ }
+  }
+
+  function mostraConferma() {
+    contaPebble();
+    modale.hidden = true;
+    document.getElementById("confermaDono").hidden = false;
+  }
+
+  function scaricaCard() {
+    const link = document.createElement("a");
+    link.download = `threewater-traleacque-libellule-${Date.now()}.png`;
+    link.href = canvas.toDataURL("image/png");
+    link.click();
+    mostraConferma();
+  }
+
+  async function condividiCard() {
+    try {
+      const blob = await new Promise(res => canvas.toBlob(res, "image/png"));
+      const file = new File([blob], "threewater-traleacque.png", { type: "image/png" });
+      const t = titoloInput.value || "La mia poesia su tr#acque";
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({
+          files: [file], title: t,
+          text: "Ho composto una poesia su tr#acque · threewater.adrianofontanari.com #threewaterpoetry"
+        });
+        return;
+      }
+    } catch(e) {}
+    try {
+      await navigator.clipboard.writeText("https://threewater.adrianofontanari.com");
+      alert("Link copiato.");
+    } catch(e) { alert("Condivisione non disponibile."); }
+  }
+
+  // chip palette: ridisegna la card live
+  document.querySelectorAll("#paletteScelta .palOpt").forEach(btn => {
+    btn.addEventListener("click", () => setPalette(btn.dataset.pal));
+  });
+  // sincronizza chip attiva al caricamento (legge da localStorage)
+  setPalette(paletteAttiva);
+  document.getElementById("scarica").addEventListener("click", scaricaCard);
+  document.getElementById("condividiInsta").addEventListener("click", condividiCard);
+  document.getElementById("tornaModale").addEventListener("click", () => {
+    document.getElementById("confermaDono").hidden = true;
+    modale.hidden = false;
+  });
+  modale.addEventListener("click", e => { if (e.target === modale) modale.hidden = true; });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !modale.hidden) modale.hidden = true; });
+
+  // ── PUNTEGGIATURA (integrata nella barra azioni) ─────────────
+  function renderSegni() {
+    const box = document.getElementById("segniBar");
+    if (!box) return;
+    box.innerHTML = "";
+    punteggiatura.forEach(s => {
+      const el = document.createElement("span");
+      el.className = "segno";
+      el.textContent = s;
+      el.addEventListener("click", () => aggiungiAlFoglio(s));
+      box.appendChild(el);
+    });
+  }
+
+  // ── SOTTOSTATO (Sott'Acqua / Prove di Volo) ──────────────────
+  const onboardingEl = document.getElementById("onboarding");
+
+  onboardingEl.querySelectorAll(".scelta").forEach(b => {
+    b.addEventListener("click", () => {
+      statoAttivo = b.dataset.stato;
+      contenuto = statoAttivo === "provedivolo" ? paroleProveDiVolo : paroleSottAcqua;
+      funzionali = statoAttivo === "provedivolo" ? funzionaliProveDiVolo : funzionaliSottAcqua;
+      renderFunzionali();
+      onboardingEl.classList.add("uscita");
+      setTimeout(() => {
+        onboardingEl.hidden = true;
+        spawnMare();
+      }, 800);
+    });
+  });
+
+  // ── AVVIO ────────────────────────────────────────────────────
+  renderFunzionali();
+  renderSegni();
+  // l'onboarding resta visibile finché l'utente non sceglie il sottostato
+  // fade-in di arrivo
+  requestAnimationFrame(() => document.body.classList.add("pronto"));
+
+  // fade-out smooth quando si naviga via "tr#acque" / "scegli un'altra acqua"
+  function navigaConFade(url) {
+    if (document.body.classList.contains("uscita")) return;
+    document.body.classList.add("uscita");
+    setTimeout(() => { window.location.href = url; }, 1550);
+  }
+  document.querySelectorAll('a[href^="index.html?skip"]').forEach(a => {
+    a.addEventListener("click", (e) => {
+      e.preventDefault();
+      navigaConFade(a.getAttribute("href"));
+    });
+  });
+</script>
+
+<a id="tw3Hashtag" href="https://www.instagram.com/explore/tags/threewaterpoetry/" target="_blank" rel="noopener">
+  <span class="tag">#threewaterpoetry</span>
+  <span class="sotto">combined digital poetry</span>
+</a>
+  <style>
+  /* Landscape su mobile: il layout fisso a tutto schermo non regge l'orizzontale.
+     Non potendo bloccare l'orientamento via web, copriamo con un invito a ruotare. */
+  #ruotaSchermo { display: none; }
+  @keyframes tw3RuotaHint { 0%,100%{transform:rotate(0)} 50%{transform:rotate(-88deg)} }
+  @media (orientation: landscape) and (max-height: 540px) and (pointer: coarse) {
+    #ruotaSchermo {
+      display: flex; position: fixed; inset: 0; z-index: 99999;
+      flex-direction: column; align-items: center; justify-content: center;
+      gap: 1em; text-align: center; padding: 7vw;
+      background: #03091a; color: rgba(243,240,234,.92);
+      font-family: -apple-system, system-ui, sans-serif;
+    }
+    #ruotaSchermo .tw3RuotaIcona { font-size: 46px; line-height: 1; animation: tw3RuotaHint 2.6s ease-in-out infinite; }
+    #ruotaSchermo p { margin: 0; font-size: 17px; letter-spacing: .03em; }
+    #ruotaSchermo span { font-size: 11px; opacity: .55; letter-spacing: .18em; text-transform: uppercase; }
+  }
+  </style>
+  <div id="ruotaSchermo" aria-hidden="true">
+    <div class="tw3RuotaIcona">📱</div>
+    <p>Ruota il telefono in verticale</p>
+    <span>tr#acque si compone in portrait</span>
+  </div>
+</body>
+</html>
